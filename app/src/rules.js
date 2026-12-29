@@ -1,10 +1,9 @@
 // The rules: members, positions, trials, milestones and update schedules. No HTML in here.
-import {DAYS,day,fmt,nth,shift,today,ymd} from './dates.js';
+import {DAYS,begins,day,fmt,nth,shift,today,ymd} from './dates.js';
 import {S,store} from './state.js';
 
 export const codeOf=c=>String(c.code||c.id).toUpperCase();
-export const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
-export const phase=c=>{const t=Date.now();return t<+day(c.start)?'before':t<+day(c.end,1)?'on':'done'};
+export const phase=c=>{const t=today(c);return t<c.start?'before':t<=c.end?'on':'done'};
 // everyone = all who ever joined; members = those still in. People who leave are marked, never removed.
 export const everyone=c=>S.mem.filter(m=>m.cid===c.id);
 export const members=c=>everyone(c).filter(m=>!m.left);
@@ -13,17 +12,19 @@ export const entries=c=>S.ent.filter(e=>e.cid===c.id);
 export const mine=c=>members(c).find(m=>m.mid===S.me);
 // The creator runs the challenge. If they leave, it passes to whoever has been in it longest.
 const lead=c=>{const l=members(c);return l.some(m=>m.mid===c.by)?c.by:[...l].sort((a,b)=>(a.joined||0)-(b.joined||0))[0]?.mid};
-export const canEdit=c=>members(c).length?lead(c)===S.me:S.owner||c.by===S.me;
-export const banned=c=>everyone(c).some(m=>m.mid===S.me&&m.left&&m.out==='banned');
+export const canEdit=c=>lead(c)===S.me;
+// People asking to join a challenge I run.
+export const askers=c=>canEdit(c)?S.req.filter(r=>r.cid===c.id&&r.mid!==S.me):[];
 // Trials. Everyone who was in the group when the objection was made has a say.
 // It closes when all of them have finalized, or when the next update day arrives, with the votes cast so far.
-// With no update schedule it closes after 7 days. More Object than Allow removes the update; a tie keeps it.
-export const trialDue=(c,at)=>+(nextDue(c,shift(new Date(at),1))||at+6048e5);
+// It always lasts at least 24 hours unless everyone finalizes. With no update schedule it closes after 7 days. More Object than Allow removes the update; a tie keeps it.
+// The server decides this when a trial opens; here it is only for telling people beforehand.
+export const trialDue=(c,at)=>{const d=nextDue(c,shift(day(today(c,at)),1));return d?Math.max(at+864e5,begins(c,ymd(d))):at+6048e5};
 export function trial(c,eid){
   const t=S.tri.find(x=>x.id===eid);if(!t)return null;
   const votes=S.vot.filter(v=>v.eid===eid),by=Object.fromEntries(votes.map(v=>[v.mid,v]));
   const jury=members(c).filter(m=>(m.joined||0)<=t.at),waiting=jury.filter(m=>!by[m.mid]?.final);
-  const object=votes.filter(v=>v.side==='object').length,allow=votes.filter(v=>v.side==='allow').length,due=t.due||trialDue(c,t.at),done=!waiting.length||Date.now()>=due;
+  const object=votes.filter(v=>v.side==='object').length,allow=votes.filter(v=>v.side==='allow').length,due=t.due,done=!waiting.length||Date.now()>=due;
   return{...t,by,jury,waiting,object,allow,due,done,out:done&&object>allow};
 }
 const counted=c=>entries(c).filter(e=>!trial(c,e.id)?.out);
@@ -54,7 +55,7 @@ export function feed(c){
 }
 // Update schedule: any time, a weekday, a day of the month, or every so many days from the start date.
 // Day 31 means the last day of the month; shorter months use their last day.
-export const sched=c=>c.sched||(c.updateDay>=0&&c.updateDay!==null?{t:'week',d:c.updateDay}:{t:'any',d:0});
+export const sched=c=>c.sched;
 export const weekly=c=>sched(c).t!=='any';
 const dayNo=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;
 function isDue(c,d){
@@ -69,12 +70,12 @@ function nextDue(c,from){if(!weekly(c))return null;for(let i=0;i<800;i++){const 
 const memo=new Map();
 // A round opens the day after an update day and closes at the end of the next one.
 function roundStart(c){
-  const k=[c.id,today(),c.start,JSON.stringify(sched(c))].join();if(memo.has(k))return memo.get(k);
-  const s=day(c.start),now=new Date();let v=+s;for(let i=1;i<800;i++){const d=shift(now,-i);if(d<s)break;if(isDue(c,d)){v=+shift(d,1);break}}
+  const k=[c.id,today(c),c.start,JSON.stringify(sched(c))].join();if(memo.has(k))return memo.get(k);
+  const s=day(c.start),now=day(today(c));let v=begins(c,c.start);for(let i=1;i<800;i++){const d=shift(now,-i);if(d<s)break;if(isDue(c,d)){v=begins(c,ymd(shift(d,1)));break}}
   memo.set(k,v);return v;
 }
 export const schedText=c=>{const{t,d}=sched(c);return t==='week'?`Updates are due every ${DAYS[d]}.`:t==='month'?`Updates are due on the ${d>30?'last day':nth(d)} of every month.`:t==='days'?`Updates are due every ${d===1?'day':d+' days'}.`:'Log progress any time.'};
-export const dueText=c=>{const d=nextDue(c,new Date());return!d||d>=day(c.end,1)?'':ymd(d)===today()?'today':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})};
+export const dueText=c=>{const d=nextDue(c,day(today(c)));return!d||ymd(d)>c.end?'':ymd(d)===today(c)?'today':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})};
 export const updated=(c,mid)=>entries(c).some(e=>e.mid===mid&&e.at>=roundStart(c));
 export function activity(c){
   const nm=id=>everyone(c).find(m=>m.mid===id)?.name||'Former member',out=[];

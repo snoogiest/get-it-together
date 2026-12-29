@@ -9,33 +9,31 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 ## Run it
 `npm install` once, then `npm run dev` and open http://localhost:3000 (Node 20.19 or later, or 22.12 or later).
 - `npm run build` writes the finished site to `dist/`. `npm run preview` serves that.
-- `npm run check` plays the same scenes in the original and the built app at five sizes and compares pictures, HTML and styles. Takes about a minute. Needs Playwright with Chromium on the computer. Once Mike asks for a change of look or behaviour, the scenes it touches will differ on purpose.
+- `npm run check` plays the same scenes in the original and the built app at five sizes and compares pictures, HTML and styles. Takes about a minute. Needs Playwright with Chromium on the computer. Scenes Mike asked to change are listed in `CHANGED` there and are not compared. Add to it only for changes he asked for.
 - `node dev/serve.mjs` runs the original.
 - `?u=ana`, `?u=leo` and so on open the app as another person. Tabs in the same browser share data live.
-- Mike's own user (`?u=mike`, the default) also has a "Testing as" button for made-up profiles.
-- To start over, clear the site's localStorage.
+- Local data is kept in `dev/.data/`. Delete that folder and restart to start over.
+- The app talks to Supabase when `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the public key, never the secret one) are set for the build, in a `.env` file or by the host. Without them it uses the local copy, so a site built for the public needs both. `VITE_APP_URL` sets the address used in invite links.
 
 ## Where things are in `app/`
 - `index.html`: the fixed page and the tribal artwork. Its small inline script stops a flash or jump before the code arrives; keep it.
-- `src/main.js` starts the app. `src/state.js` holds everything the app knows. `src/data.js` is the only link to storage.
+- `src/main.js` starts the app. `src/state.js` holds everything the app knows. `src/data.js` is the only link to storage, through `src/backend/supabase.js` or `local.js`.
 - `src/rules.js`: positions, trials, schedules, activity. No HTML.
 - `src/render.js` draws; `src/views/` has one file per screen; `src/forms/` has the create form and pop-ups; `src/clicks.js` handles every button.
 - `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`.
 - `src/assets/` has the wolves as the app uses them, which differ slightly from the originals in `assets/`.
-- `dev/local-services.mjs`: stand-in storage for `npm run dev` and `preview`. Never in the built site.
+- `dev/local-services.mjs`: runs the real database rules for `npm run dev`, `preview` and `check`. Never in the built site.
 
 ## The database in `supabase/`
 - `migrations/`: tables, who can read what, and one function for each change. The app never writes to a table directly.
 - `npm run test:db` tests every rule as outsider, member, late joiner, banned member and the person running the challenge, on a throwaway copy. Add a test with every new rule.
+- `local.mjs` runs the migrations on your own computer.
 - Never edit a migration once it is live. Add a new file.
 
 ## Goal
 Turn this into a real iPhone and Android app, plus a public website, that anyone can use without a Claude account.
 
-The app was built as a Claude artifact. Its only remaining ties to Claude are:
-1. `claude.use('db' | 'user' | 'assets')`: storage, identity and pictures. Contract: `dev/mock-claude.js`. Data: `docs/DATA.md`.
-2. `APP_URL` in `app/src/config.js`, used in invite links.
-3. Text telling people to sign in to Claude or to be made an Editor. Search for "Claude" and "Editor".
+The app was built as a Claude artifact. `app/` no longer depends on Claude; the original does.
 
 Plan and open decisions: `docs/ROADMAP.md`. Every rule: `docs/FEATURES.md`. Read both before changing behaviour.
 
@@ -53,5 +51,5 @@ Plan and open decisions: `docs/ROADMAP.md`. Every rule: `docs/FEATURES.md`. Read
 ## Working rules
 - Commit before each large change, and keep `web/index.html` as the untouched reference.
 - People's text is untrusted: keep escaping it (`esc()`).
-- The browser currently enforces all the rules. In the real app the server must enforce them.
+- The server enforces the rules. The browser only repeats some to explain them; never rely on that.
 - Never put keys in the repository.

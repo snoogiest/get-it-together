@@ -14,7 +14,7 @@
 - Count money, a number with a unit, or daily check-ins (one per day).
 - Start and end dates, optional goal, milestones, rules (written per challenge) and picture.
 - Update schedule: any time, a weekday, a day of the month (31 means the last day), or every 1 to 365 days from the start.
-- Group challenges have a 6-character code and a link. Joining shows the rules first.
+- Group challenges have a 6-character code and a link. Joining shows the rules first, then asks the person running it, who lets each person in or declines. Until then it shows on their home screen as waiting.
 - Solo challenges show progress in place of a leaderboard and have no chat, members or objections.
 
 ## Leaderboard
@@ -37,9 +37,9 @@
 
 ## Leaving, kicking and banning
 - Whoever made the challenge can edit it, kick and ban. Nobody is labelled as the owner. If they leave, control passes to whoever has been in it longest.
-- Kicked people can rejoin with the code. Banned people can't until unbanned.
+- Kicked people can ask to rejoin with the code. Banned people can't until unbanned.
 - Anyone who leaves, is removed or deletes their account stays visible, faded, with their old position. They no longer hold a numbered place, and nobody can object to their updates.
-- Someone who left can rejoin, and their updates count again.
+- Someone who left can ask to rejoin, and their updates count again.
 
 ## Accounts and settings
 - An account is a name and picture. It is offered, and can be skipped, after making or joining a challenge.

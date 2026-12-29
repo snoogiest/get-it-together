@@ -1,6 +1,6 @@
 /* TOP BAR: account and settings float over the canvas, and text fades out beneath them once you scroll */
 #topbar{position:fixed;z-index:6;inset:0 0 auto;display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0;pointer-events:none}
-#topbar>*{pointer-events:auto}#dev{margin-right:auto}#dev button{border-style:dashed;font-size:10px;min-height:36px;padding:4px 10px;max-width:58vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topbar>*{pointer-events:auto}
 #toast{top:calc(66px + env(safe-area-inset-top,0px))}
 .icon{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
 @property --m{syntax:"<number>";inherits:false;initial-value:1}

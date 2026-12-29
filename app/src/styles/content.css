@@ -35,3 +35,5 @@ dialog::backdrop{background:var(--bg);opacity:.85}
 details{margin:16px 0}summary{cursor:pointer;min-height:32px}
 /* People who left or deleted their account */
 .gone{opacity:.55}
+/* People asking to join */
+.door li{grid-template-columns:auto minmax(0,1fr);gap:14px}.door li>:last-child{text-align:left}.door .row{margin-top:8px}

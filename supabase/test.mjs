@@ -1,25 +1,9 @@
 // Tests the database rules on a throwaway copy inside this process. Nothing to install or connect.   Run: npm run test:db
-import { PGlite } from '@electric-sql/pglite';
-import { readFile, readdir } from 'node:fs/promises';
-const dir = new URL('./migrations/', import.meta.url), db = new PGlite();
-// Just enough of what Supabase provides.
-await db.exec(`create role anon; create role authenticated; create schema auth; create schema storage;
-  create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-  create table storage.objects (bucket_id text, name text); alter table storage.objects enable row level security;
-  grant usage on schema public, auth, storage to anon, authenticated; grant select, insert, delete on storage.objects to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;
-  create publication supabase_realtime;`);
-for (const f of (await readdir(dir)).sort()) {
-  const sql = await readFile(new URL(f, dir), 'utf8');
-  try { await db.exec(sql) } catch (e) { const at = Number(e.position) || 0; console.log(`FAIL ${f} line ${sql.slice(0, at).split('\n').length}: ${e.message}\n${e.where || ''}`); process.exit(1) }
-}
-
+import { openDb, runAs } from './local.mjs';
 process.on('uncaughtException', e => { console.log('FAIL stopped: ' + e.message + '\n' + (e.where || '') + '\n' + (e.stack || '').split('\n').filter(l => l.includes('test.mjs')).join('\n')); process.exit(1) });
-const id = {}; let n = 0, bad = 0;
+const db = await openDb(), id = {}; let n = 0, bad = 0;
 for (const p of ['mike', 'ana', 'leo', 'sam', 'out', 'kim', 'guess']) { id[p] = `00000000-0000-4000-8000-0000000000${String(++n).padStart(2, '0')}`; await db.query('insert into auth.users values ($1)', [id[p]]) }
-const as = (who, sql, args = []) => db.transaction(async t => { await t.query(`select set_config('request.jwt.claim.sub', $1, true)`, [id[who] ?? '']); await t.exec(`set local role ${who ? 'authenticated' : 'anon'}`); return (await t.query(sql, args)).rows });
+const as = (who, sql, args) => runAs(db, id[who], sql, args);
 const admin = async (sql, args = []) => (await db.query(sql, args)).rows;
 const call = async (who, fn, ...a) => (await as(who, `select * from public.${fn}(${a.map((_, i) => '$' + (i + 1))})`, a))[0]?.[fn];
 const ok = (what, good, got) => { console.log(`${good ? 'ok  ' : 'FAIL'} ${what}${good ? '' : `  got: ${JSON.stringify(got)}`}`); if (!good) bad++ };
@@ -37,6 +21,7 @@ is('wrong code finds nothing', await as('ana', `select * from public.find_challe
 is('asking to join waits for approval', await call('ana', 'ask_to_join', ` ${code.toLowerCase()} `, 'Ana'), 'waiting');
 is('waiting people see nothing', [await count('ana', 'challenges'), await count('ana', 'members')], [0, 0]);
 is('the person running it sees the request', await count('mike', 'requests'), 1);
+is('someone waiting sees which challenge', (await as('ana', 'select title from public.requests'))[0].title, 'Side money race');
 is('outsiders do not see the request', await count('out', 'requests'), 0);
 await no('nobody can approve themselves', () => call('ana', 'answer_request', c, id.ana, true), /Only the person running/);
 await call('mike', 'answer_request', c, id.ana, true);

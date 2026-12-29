@@ -1,11 +1,11 @@
 import {S,store} from './state.js';
-import {db} from './data.js';
+import {call} from './data.js';
 
-export const prefs=()=>S.prf.find(p=>p.id===S.me)||{};
-export async function savePrefs(patch){const{id,...p}=prefs();await db.doc('prefs/'+S.me).set({...p,...patch});applyLook()}
+export const prefs=()=>S.prf.find(p=>p.id===S.me)||{look:store.get('rr-look')||''};
+// Kept on this device, and with the person once they have made or joined something.
+export async function savePrefs({look}){if(S.me)await call('save_look',{look});store.set('rr-look',look);applyLook()}
 export function applyLook(){
-  const p=prefs(),root=document.documentElement,look=S.ready.prf?p.look||'':store.get('rr-look')||'';
-  if(S.ready.prf)store.set('rr-look',look);
+  const root=document.documentElement,{look}=prefs();store.set('rr-look',look);
   if(look)root.dataset.look=look;else delete root.dataset.look;
   root.dataset.tone=getComputedStyle(document.body).backgroundColor.startsWith('rgb(35')?'dark':'light';
 }

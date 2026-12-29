@@ -17,7 +17,7 @@ function feedItem(c,x){
   if(x.t==='object')return row('object','object','Objection',`<p><b>${esc(x.by)}</b> objected to ${x.of===x.by?'an':esc(x.of)+"'s"} update: ${what}, ${esc(fmt(c,e.amount))}</p>${x.said?`<p class="quote">${esc(x.said.slice(0,220))}</p>`:''}${open(trial(c,e.id).done?'View trial':'Open trial')}`);
   if(x.t==='no'||x.t==='yes')return row(x.t==='no'?'object':'join',x.t==='no'?'no':'check',x.t==='no'?'Voted out':'Allowed',`<p>${esc(x.of)}'s update, ${what}, ${x.t==='no'?'no longer counts':'stands'}</p><p class="small">${x.v.object} object, ${x.v.allow} allow</p>${open('View trial')}`);
   const t=c.solo?null:trial(c,e.id),btn=t?(t.done?'':open('In trial')):e.mid===S.me?`<button class="txt small" data-act="edit-entry" data-id="${esc(e.id)}">Edit</button>`:me&&!c.solo&&!x.went?`<button class="txt small" data-act="object" data-id="${esc(e.id)}">Object</button>`:'';
-  const late=e.date&&e.date!==ymd(new Date(x.at))?`<p class="small">For ${esc(nice(e.date))}</p>`:'';
+  const late=e.date&&e.date!==today(c,x.at)?`<p class="small">For ${esc(nice(e.date))}</p>`:'';
   return row('score',c.kind==='check'?'check':'score',c.kind==='check'?'Check-in':'Score update',`<p>${c.solo?'':`<b>${esc(x.name)}</b>: `}${what}</p>${e.note?`<p class="small">${esc(e.note)}</p>`:''}${late}${x.ev.length?`<p class="wins">${x.ev.map(v=>`<span class="hl">${icon(v.startsWith('Passed')?'pass':v.startsWith('Takes')?'crown':'flag')}${esc(v)}</span>`).join('')}</p>`:''}${photo(e)}`,`<p class="gain">${t?.out?`<s>+${esc(fmt(c,e.amount))}</s>`:'+'+esc(fmt(c,e.amount))}</p>${btn}`,x.went?'gone':'');
 }
 export function activityTab(c){

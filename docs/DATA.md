@@ -1,26 +1,25 @@
-# Data today
+# Data
 
-This is what the app uses now. The real database that replaces it is in `supabase/migrations/`.
+The tables, who can read them and every change are in `supabase/migrations/`, which is the full description. `app/src/data.js` loads what the signed-in person may see and turns it into the lists in `app/src/state.js`:
 
-Collection/id, then fields. Times are milliseconds. Dates are local `YYYY-MM-DD`. `mid` is a person's id, `cid` a challenge id, `eid` an entry id.
+| List | Table | Named differently in the app |
+|---|---|---|
+| `S.ch` | challenges | start, end |
+| `S.mem` | members | left, leftPos |
+| `S.req` | requests | people waiting to be let in |
+| `S.ent` | entries | |
+| `S.tri` | trials | id is the entry's id |
+| `S.vot` | votes | |
+| `S.msg` | messages | eid is empty for group chat; name comes from members |
+| `S.acc` | accounts | |
+| `S.prf` | prefs | |
 
-| Path | Fields |
-|---|---|
-| `challenges/{cid}` | title, kind (`money`, `count`, `check`), unit, start, end, goal (0 = none), rules[], milestones[{at, label}], sched {t: `any`, `week`, `month`, `days`; d}, solo, code, by, created, pic |
-| `members/{cid}_{mid}` | cid, mid, name, joined; after leaving: left, leftPos, deleted, out (`kicked`, `banned` or empty) |
-| `entries/{id}` | cid, mid, amount, source, note, date, photo, at |
-| `trials/{eid}` | cid, by0 (first objector), at, due |
-| `votes/{eid}_{mid}` | cid, eid, mid, side (`object`, `allow`), final, at |
-| `messages/{id}` | cid, eid (empty = group chat), mid, name, side, text, at |
-| `accounts/{mid}` | name, pic, created |
-| `prefs/{mid}` | look (`light`, `dark` or empty) |
-| `testers/{id}` | name, by, at. Test profiles only; do not carry over |
+Times are milliseconds in the app. Dates are `YYYY-MM-DD` in the challenge's own time zone (`tz`). `mid` is a person's id, `cid` a challenge id, `eid` an entry id.
+Pictures are private. They are stored under the uploader's id, and shown through links that last an hour (`S.url`).
+Totals, positions, activity and trial results are never stored. They are calculated: see `board()`, `feed()`, `activity()` and `trial()`.
+The original's storage is described by `dev/mock-claude.js`.
 
-Pictures are stored separately and referred to by id, served at `/_blob/{id}`.
-Older records may hold `updateDay` in place of `sched`, `banner`, or `prefs.bg` and `prefs.fade`. All are retired.
-Totals, positions, activity and trial results are never stored. They are calculated from the records above: see `board()`, `feed()`, `activity()` and `trial()`.
-
-## What the real server must enforce
+## What the server enforces
 - Only members can read a challenge. Banned people can't read or rejoin.
 - People write only their own entries, votes and messages. Only the person running a challenge edits it, kicks or bans.
 - One vote per person per trial, no change after finalizing or closing, and only by people who were members when it opened.

@@ -53,6 +53,7 @@ create table public.requests (
   cid uuid not null references public.challenges on delete cascade,
   mid uuid not null references auth.users on delete cascade,
   name text not null check (char_length(name) between 1 and 30),
+  title text not null,                  -- the challenge's name, which they can't look up while waiting
   at timestamptz not null default now(),
   primary key (cid, mid)
 );
@@ -296,7 +297,7 @@ declare me uuid := private.me(); f record; begin
   if f.id is null then return 'unknown'; end if;        -- not an error, so the try still counts
   perform private.hold(f.id);
   if f.state in ('in', 'banned', 'finished') then return f.state; end if;
-  insert into public.requests as q (cid, mid, name) values (f.id, me, private.free_name(f.id, me, ask_to_join.name)) on conflict (cid, mid) do update set name = excluded.name;
+  insert into public.requests as q (cid, mid, name, title) values (f.id, me, private.free_name(f.id, me, ask_to_join.name), f.title) on conflict (cid, mid) do update set name = excluded.name;
   return 'waiting';
 end $$;
 

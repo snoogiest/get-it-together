@@ -1,38 +1,55 @@
-// Until the real backend exists, this gives the app its storage and pictures on your computer,
-// both in `npm run dev` and `npm run preview`. It is never part of the built app in dist/.
-import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
+// The database on your own computer, for `npm run dev`, `npm run preview` and `npm run check`. It runs the real rules from
+// supabase/migrations/, and is never part of the built app in dist/. Data is kept in dev/.data/: remove that folder to start over.
+// ?u=ana picks who you are. ?space=name (used by the check) is a separate database in memory with its own clock.
+import { createHash } from 'node:crypto';
+import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { openDb, runAs } from '../supabase/local.mjs';
 
-const here = fileURLToPath(new URL('.', import.meta.url)), blobs = here + '.uploads/';
-const TAG = '<script src="/mock-claude.js"></script>';
-
-async function services(q, s, next) {
-  const path = new URL(q.url, 'http://x').pathname, id = path.match(/^\/_blob\/([a-f0-9]{32})$/)?.[1];
-  const send = (code, type, body) => { s.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); s.end(body) };
-  try {
-    if (path === '/mock-claude.js') return send(200, 'text/javascript', await readFile(here + 'mock-claude.js'));
-    if (path === '/_blob' && q.method === 'POST') {
-      const parts = []; for await (const c of q) parts.push(c);
-      const name = randomBytes(16).toString('hex'); await mkdir(blobs, { recursive: true }); await writeFile(blobs + name, Buffer.concat(parts));
-      return send(200, 'application/json', JSON.stringify({ id: name, url: '/_blob/' + name }));
-    }
-    if (id && q.method === 'DELETE') { await rm(blobs + id, { force: true }); return send(204, 'text/plain') }
-    if (id) return send(200, 'image/jpeg', await readFile(blobs + id));
-  } catch { return send(404, 'text/plain', 'Not found') }
-  next();
+const TABLES = { challenges: 'created, id', members: 'joined, mid', requests: 'at, mid', entries: 'at, id', trials: 'at', votes: 'at, mid', messages: 'at, id', accounts: 'id', prefs: 'id' };
+const here = fileURLToPath(new URL('.', import.meta.url)), spaces = {};
+const uidOf = u => createHash('sha256').update(u).digest('hex').replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*/, '$1-$2-4$3-8$4-$5');
+async function open(space) {
+  if (!space) mkdirSync(here + '.data', { recursive: true });
+  const db = await openDb(space ? { clock: true } : { path: here + '.data/db' });
+  await db.exec('create table if not exists dev.pictures (path text primary key, body bytea)');
+  return db;
 }
 
-export default () => ({
-  name: 'local-services',
-  configureServer(server) { server.middlewares.use(services) },
-  configurePreviewServer(server) {
-    server.middlewares.use(services);
-    server.middlewares.use(async (q, s, next) => {
-      if (new URL(q.url, 'http://x').pathname !== '/') return next();
-      const html = await readFile(here + '../dist/index.html', 'utf8');
-      s.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); s.end(html.replace('</head>', () => TAG + '</head>'));
-    });
-  },
-  transformIndexHtml: { order: 'pre', handler: (html, ctx) => ctx.server ? html.replace('</head>', () => TAG + '</head>') : html },
-});
+async function services(q, s, next) {
+  const url = new URL(q.url, 'http://x'), what = url.pathname.match(/^\/_local\/(\w+)$/)?.[1];
+  if (!what) return next();
+  const send = (code, body, type = 'application/json') => { s.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); s.end(body) };
+  const reply = v => send(200, JSON.stringify(v ?? null));
+  const { u = 'mike', space = '', path = '' } = Object.fromEntries(url.searchParams), uid = uidOf(u);
+  try {
+    const parts = []; for await (const c of q) parts.push(c);
+    const body = Buffer.concat(parts), db = await (spaces[space] ??= open(space));
+    if (what === 'clock') { await db.query(`select set_config('dev.clock', $1, false)`, [JSON.parse(body)]); return reply() }
+    if (what === 'user') { await db.query('insert into auth.users values ($1) on conflict do nothing', [uid]); return reply(uid) }
+    if (what === 'load') {
+      const out = {};
+      for (const [t, by] of Object.entries(TABLES)) out[t] = (await runAs(db, uid, `select to_jsonb(x) r from public.${t} x order by ${by}`)).map(x => x.r);
+      return reply(out);
+    }
+    if (what === 'call') {
+      const { fn, args } = JSON.parse(body), keys = Object.keys(args);
+      if (![fn, ...keys].every(n => /^[a-z_]+$/.test(n))) return send(400, '{}');
+      const rows = await runAs(db, uid, `select * from public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`)})`, Object.values(args));
+      return reply(rows.length === 1 && fn in rows[0] ? rows[0][fn] : rows);
+    }
+    if (what === 'picture') {
+      if (q.method === 'POST') {
+        await runAs(db, uid, `insert into storage.objects values ('pics', $1)`, [path]);
+        await db.query('insert into dev.pictures values ($1, $2)', [path, body]); return reply();
+      }
+      if (q.method === 'DELETE') { await runAs(db, uid, 'delete from storage.objects where name = $1', [path]); return reply() }
+      const seen = await runAs(db, uid, 'select 1 from storage.objects where name = $1', [path]);
+      if (!seen.length) return send(404, '{}');
+      return send(200, Buffer.from((await db.query('select body from dev.pictures where path = $1', [path])).rows[0].body), 'image/jpeg');
+    }
+    send(404, '{}');
+  } catch (e) { send(400, JSON.stringify({ code: e.code, message: e.message })) }
+}
+
+export default () => ({ name: 'local-services', configureServer(v) { v.middlewares.use(services) }, configurePreviewServer(v) { v.middlewares.use(services) } });

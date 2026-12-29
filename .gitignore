@@ -4,3 +4,4 @@ dev/.uploads/
 .DS_Store
 dist/
 dev/.check/
+dev/.data/
