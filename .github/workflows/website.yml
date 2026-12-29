@@ -1,0 +1,48 @@
+# Tests the app and puts it online at https://snoogiest.github.io/get-it-together/ each time main changes.
+# Needs two repository variables (Settings, Secrets and variables, Actions, Variables): SUPABASE_URL and SUPABASE_KEY.
+# SUPABASE_KEY is the public, "publishable" key. Never the secret one: everything in the built site can be read by anyone.
+name: Website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: website
+jobs:
+  build:
+    # Without these the site would only be the local copy, so wait until they are set.
+    if: vars.SUPABASE_URL != '' && vars.SUPABASE_KEY != ''
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      VITE_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+      VITE_APP_URL: https://snoogiest.github.io/get-it-together/
+      VITE_SIGN_IN: google
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Refuse anything but the public key
+        run: |
+          case "$VITE_SUPABASE_KEY" in sb_publishable_*) ;; *) echo "::error::SUPABASE_KEY must be the publishable key (sb_publishable_...)"; exit 1 ;; esac
+      - run: npm ci
+      - run: npm run test:db
+      - run: npx vite build --base=/get-it-together/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

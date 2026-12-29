@@ -16,6 +16,7 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - The app talks to Supabase when `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the public key, never the secret one) are set for the build, in a `.env` file or by the host. Without them it uses the local copy, so a site built for the public needs both. `VITE_APP_URL` sets the address used in invite links.
 - `VITE_SIGN_IN` lists the ways to sign in to show, such as `google` or `apple,google,email`. Add one only after it is switched on in Supabase. Without it, people stay guests and no sign-in buttons show.
 - On your own computer signing in is pretend: Apple and Google ask which email to use, and the emailed code is always 123456. `?ways=google` shows only some ways, `?ways=none` shows none.
+- **Everything pushed to `main` goes live** at https://snoogiest.github.io/get-it-together/ through `.github/workflows/website.yml`, once its tests pass. Friends are using it, so run the checks first, and put new database files live before pushing code that needs them. The site's settings are in that file and in GitHub's repository variables.
 
 ## Where things are in `app/`
 - `index.html`: the fixed page and the tribal artwork. Its small inline script stops a flash or jump before the code arrives; keep it.
