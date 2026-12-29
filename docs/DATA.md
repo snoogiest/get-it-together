@@ -1,5 +1,7 @@
 # Data today
 
+This is what the app uses now. The real database that replaces it is in `supabase/migrations/`.
+
 Collection/id, then fields. Times are milliseconds. Dates are local `YYYY-MM-DD`. `mid` is a person's id, `cid` a challenge id, `eid` an entry id.
 
 | Path | Fields |

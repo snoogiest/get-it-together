@@ -24,6 +24,11 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - `src/assets/` has the wolves as the app uses them, which differ slightly from the originals in `assets/`.
 - `dev/local-services.mjs`: stand-in storage for `npm run dev` and `preview`. Never in the built site.
 
+## The database in `supabase/`
+- `migrations/`: tables, who can read what, and one function for each change. The app never writes to a table directly.
+- `npm run test:db` tests every rule as outsider, member, late joiner, banned member and the person running the challenge, on a throwaway copy. Add a test with every new rule.
+- Never edit a migration once it is live. Add a new file.
+
 ## Goal
 Turn this into a real iPhone and Android app, plus a public website, that anyone can use without a Claude account.
 
