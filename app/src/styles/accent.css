@@ -1,0 +1,18 @@
+/* ACCENT USES */
+.tabs,.list li,.bar,dialog{border-image:var(--grad) 1!important}
+.tabs,.list li{border-bottom-width:2px}.bar{border-top-width:2px}dialog{border-width:2px}
+.tabs button[aria-selected=true]{text-decoration:none;background:var(--grad) 0 100%/100% 4px no-repeat}
+button{position:relative;isolation:isolate}
+:is(button:not(.txt,.icon,.homebtn,.open,[role=tab]),.pick:not(.object,.allow)>span)::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--grad);opacity:0;transition:opacity .25s}
+.pick>span{position:relative;isolation:isolate;transition:color .2s}button{transition:color .2s}
+@media(hover:hover){button:not(.txt,.icon,.homebtn,.open,[role=tab],:disabled):hover{color:var(--on)}button:not(:disabled):hover::before{opacity:1}
+  .txt:hover{text-decoration-color:transparent;background:var(--grad) 0 calc(100% - 7px)/100% 3px no-repeat}
+  .tabs button:hover{background:var(--grad) 0 100%/100% 2px no-repeat}.tabs button[aria-selected=true]:hover{background-size:100% 4px}}
+button:not(.txt,.icon,.homebtn,.open,[role=tab],:disabled):active{color:var(--on)}button:not(:disabled):active::before{opacity:1}
+.pick:not(.object,.allow) input:checked+span{background:none;color:var(--on)}.pick:not(.object,.allow) input:checked+span::before{opacity:1}
+:is(input,select,textarea):focus{border-image:var(--grad) 1;outline:1px solid var(--ink);outline-offset:2px}
+.hl{background:var(--grad);color:var(--on);padding:.25em .6em;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-weight:500}
+.face b{background:var(--grad);color:var(--on)}
+#toast{border:2px solid;border-image:var(--grad) 1}
+/* Headings take the gradient on light. On dark its deep end would vanish, so they stay off-white. */
+[data-tone=light] :is(#home h1,#view h1,.q){background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}

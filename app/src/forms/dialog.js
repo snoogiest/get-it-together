@@ -1,0 +1,82 @@
+// Every pop-up: what it shows.
+import {APP_URL} from '../config.js';
+import {$,dlg,esc,loader} from '../dom.js';
+import {S} from '../state.js';
+import {assets} from '../data.js';
+import {today} from '../dates.js';
+import {codeOf,entries,everyone,members,mine,trialDue} from '../rules.js';
+import {acct,first,img,myName} from '../people.js';
+import {prefs,savePrefs} from '../look.js';
+import {fields,foot,sync} from './fields.js';
+import {why} from './errors.js';
+import {picField} from './pictures.js';
+import {submit} from './submit.js';
+import {devPanel} from '../testers.js';
+import {moving} from '../camera.js';
+
+export function open(f,vals){
+  S.form=f;const c=S.ch.find(x=>x.id===(f.cid||S.cur)),t=today();let h='';
+  if(f.k==='challenge'){
+    h=`<h2 id="dt">Edit challenge</h2><label>Name<input id="f-title" required maxlength="60" value="${esc(c.title)}"></label>
+    <label>Who is doing this?<select id="f-solo" ${S.local?'disabled':''}><option value="1">By myself</option><option value="" ${c.solo?'':'selected'}>With others</option></select></label>${fields('f-',c)}${foot('Save changes',['del-ch','Delete'])}`;
+  }else if(f.k==='join'||f.k==='rename'){
+    h=`<h2 id="dt">${f.k==='join'?'Join '+esc(c.title):'Change your name'}</h2>${f.k==='join'&&c.rules?.length?`<p style="margin-top:14px">The rules</p><ol class="rules" style="margin-bottom:0">${c.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>`:''}
+    <label>Your name on the board<input id="f-name" required maxlength="30" value="${esc(everyone(c).find(m=>m.mid===S.me)?.name||myName())}"></label>${f.k==='join'&&everyone(c).some(m=>m.mid===S.me)?'<p class="small" style="margin-top:8px">Welcome back. Your past updates will count again.</p>':''}${f.k==='join'&&!S.uid?'<p class="small" style="margin-top:8px">Joined on another device already? Use the same name to pick up where you left off.</p>':''}${foot(f.k==='join'?'Agree to the rules and join':'Save')}`;
+  }else if(f.k==='entry'){
+    const e=f.id?S.ent.find(x=>x.id===f.id):null,max=t<c.end?t:c.end;
+    h=`<h2 id="dt">${e?'Edit entry':'Log progress'}</h2>${c.kind==='check'?'':`<label>${c.kind==='money'?'Amount ($)':'How many '+esc(c.unit||'')+'?'}<input id="f-amt" type="number" inputmode="decimal" min="0.01" step="any" required value="${esc(e?.amount||'')}"></label>
+    <label>${c.kind==='money'?'Where did it come from?':'What was it?'}<input id="f-src" maxlength="80" ${c.kind==='money'?'required':''} list="srcs" value="${esc(e?.source||'')}"></label><datalist id="srcs">${[...new Set(entries(c).map(x=>x.source).filter(Boolean))].slice(0,20).map(s=>`<option value="${esc(s)}">`).join('')}</datalist>`}
+    <label>Date<input id="f-date" type="date" required ${c.kind==='check'&&e?'disabled':''} min="${esc(c.start)}" max="${esc(max)}" value="${esc(e?.date||max)}"></label>
+    <label>Note (optional)<input id="f-note" maxlength="200" value="${esc(e?.note||'')}"></label>
+    ${assets?`<label>Proof photo (optional)<input id="f-photo" type="file" accept="image/*"></label>`:''}${foot(e?'Save changes':'Post update',e&&['del-ent','Delete'])}`;
+  }else if(f.k==='invite'){
+    const u=APP_URL+'#c-'+c.id;
+    h=`<h2 id="dt">Invite others</h2><p style="margin-top:14px">Challenge code</p><p class="code">${esc(codeOf(c))}</p><p style="margin-top:10px">They enter this under Challenge code, or open the link below.</p><label>Link<input id="f-link" readonly value="${esc(u)}"></label><p class="small" style="margin-top:14px">First, use Share on this page to invite each person by email as an Editor, or they can't open it or post.</p><p class="err" id="ferr" role="status"></p><div class="row" style="margin-top:14px"><button class="go" type="button" data-act="copy" data-t="${esc(codeOf(c))}">Copy code</button><button type="button" data-act="copy" data-t="${esc(u)}">Copy link</button><button type="button" data-act="close">Done</button></div>`;
+  }else if(f.k==='object'){
+    h=`<h2 id="dt">Object to this update</h2><label>Why shouldn't it count?<textarea id="f-why" required maxlength="1000"></textarea></label><p class="small" style="margin-top:10px">This puts the update in trial. Everyone in the group can argue either side and vote. It settles when everyone finalizes, or on ${esc(new Date(trialDue(c,Date.now())).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))} at the latest.</p>${foot('Submit objection')}`;
+  }else if(f.k==='manage'){
+    const m=members(c).find(x=>x.mid===f.id);if(!m)return close();
+    h=`<h2 id="dt" style="margin-bottom:14px">Remove ${esc(m.name)}?</h2><label class="pick"><input type="radio" name="out" value="kicked" checked><span>Kick</span></label><label class="pick"><input type="radio" name="out" value="banned"><span>Ban</span></label><p>Kick: they can rejoin with the code.<br>Ban: they can't come back unless you unban them.</p><p class="small" style="margin-top:10px">Their updates and messages stay, shown faded.</p>${foot('Remove')}`;
+  }else if(f.k==='account'){
+    h=accountPanel(f);
+  }else if(f.k==='settings'){
+    h=settingsPanel();
+  }else if(f.k==='dev'){
+    h=devPanel();
+  }else if(f.k==='sure'){
+    h=`<h2 id="dt">${esc(f.q)}</h2><p style="margin-top:10px">${esc(f.d)}</p>${foot(f.ok)}`;
+  }
+  dlg.classList.toggle('clear',f.k==='settings'||f.k==='account');dlg.innerHTML=`<form id="frm">${h}</form>`;
+  if(vals)for(const[i,v]of Object.entries(vals)){const e=$('#'+i);if(e&&e.type!=='file')e.value=v}
+  sync('f-');
+  if(!dlg.open)dlg.showModal();
+}
+export const close=()=>{S.form=null;if(dlg.open)dlg.close()};
+// After making or joining a challenge without an account, offer one. It can always be skipped.
+export const needAcct=()=>!S.local&&!acct(S.me);
+export const askNow=()=>setTimeout(()=>{if(!dlg.open&&needAcct())open({k:'account',ask:true})},moving?1080:150);
+dlg.addEventListener('close',()=>{S.form=null;if(S.ask){S.ask=false;askNow()}});
+function accountPanel(f){
+  const a=acct(S.me);
+  if(S.local)return`<h2 id="dt">Account</h2><p style="margin-top:14px">You're a guest. Your challenges are saved on this device only.</p><p style="margin-top:14px">To make an account and join group challenges, sign in to Claude and open this page again.</p><div class="row" style="margin-top:22px"><button type="button" class="go" data-act="close">Done</button></div>`;
+  const n=S.ch.filter(mine).length;
+  return`<h2 id="dt">${a?'Your account':f.ask?'Save your progress':'Create your account'}</h2>
+  ${a?`<div class="me"><span class="cpic">${first(a.name)}${img(a.pic)}</span><div><p><b>${esc(a.name)}</b></p><p class="small">${n} ${n===1?'challenge':'challenges'}, since ${esc(new Date(a.created).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</p></div></div>`:`<p style="margin-top:14px">${f.ask?'Create an account to keep this challenge with your name and picture. You can skip this and do it later.':'Your name and picture show up in every challenge you make or join.'}</p>`}
+  <label>Name<input id="f-aname" required maxlength="30" autocomplete="nickname" value="${esc(myName())}"></label>
+  ${picField('f-apic','Profile picture (optional)',a?.pic)}
+  <p class="err" id="ferr" role="alert"></p><div class="row" style="margin-top:18px"><button class="go" type="submit">${a?'Save changes':'Create account'}</button><button type="button" data-act="close">${f.ask?'Not now':'Cancel'}</button></div>`;
+}
+function settingsPanel(){
+  const p=prefs(),ck=x=>x?'checked':'';
+  return`<h2 id="dt">Settings</h2>
+  <fieldset><legend>Mode</legend>${[['light','Light'],['dark','Dark'],['','Match my device']].map(([v,n])=>`<label class="pick"><input type="radio" name="look" value="${v}" ${ck((p.look||'')===v)}><span>${n}</span></label>`).join('')}</fieldset>
+  <p class="err" id="ferr" role="alert"></p><div class="row" style="margin-top:24px"><button type="button" class="go" data-act="close">Done</button></div>`;
+}
+dlg.addEventListener('change',async e=>{
+  if(S.form?.k!=='settings'||e.target.name!=='look')return;$('#ferr').textContent='';
+  try{await savePrefs({look:e.target.value})}catch(x){console.error(x);const q=$('#ferr');if(q)q.textContent=why(x)}
+});
+dlg.addEventListener('submit',async e=>{
+  e.preventDefault();if(S.busy)return;S.busy=true;const b=e.target.querySelector('[type=submit]');b.disabled=true;const fe=$('#ferr');fe.innerHTML=loader();
+  try{await submit()}catch(x){console.error(x);const p=$('#ferr');if(p)p.textContent=why(x)}finally{S.busy=false;b.disabled=false;if(fe.querySelector('.loader'))fe.textContent=''}
+});

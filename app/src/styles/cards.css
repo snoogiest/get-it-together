@@ -1,0 +1,13 @@
+/* HOME CARDS */
+.goalcard .open{background:none;width:100%;text-align:left;border:0;padding:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;align-items:start}
+.tx>span{display:block;margin-top:10px;overflow-wrap:anywhere}.tx>.t{display:inline;font-size:16px;font-weight:700;line-height:1.5;padding-bottom:4px;background:var(--grad) 0 100%/0 3px no-repeat;transition:background-size .35s}
+.tx>.t+span{margin-top:12px}
+.prog{height:8px;border:1px solid var(--ink)}.prog i{display:block;height:100%;background:var(--grad)}
+#mine h2{margin-top:36px!important}
+/* PANELS: solid surfaces, so nothing is read against the artwork */
+.panel{background:var(--panel);border-radius:14px;padding:20px}.goalcard{margin-top:14px}section.panel,details.panel{margin:0 0 16px}
+.panel .list li:last-child{border-bottom:0;padding-bottom:0}.panel .rules{margin-bottom:0}
+.goalcard .open:hover .t{background-size:100% 3px}
+.stat b{font-size:24px;line-height:1.2}
+/* COUNTDOWN */
+.ttl+.small{margin-top:14px}.cd{display:grid;grid-template-columns:repeat(4,minmax(0,auto));justify-content:start;gap:clamp(14px,5vw,30px);margin-top:4px;font-size:12px}.cd span{display:block;min-width:2.9em}.cd b{display:block;font-size:clamp(24px,7.4vw,36px);line-height:1.15;font-weight:800}

@@ -2,7 +2,7 @@
 
 Suggested route, chosen because it keeps the design exactly as it is. Confirm it with Mike before starting.
 
-1. **Set up.** Split `web/index.html` into files with a light build (Vite). Check it against `screenshots/` and move on only when it matches.
+1. **Set up.** Done. Split `web/index.html` into files with a light build (Vite). Check it against `screenshots/` and move on only when it matches.
 2. **Real backend.** Supabase: database, live updates, pictures, sign-in. Write the rules in `DATA.md` as row-level security and server functions, and test them as an outsider, a member, a banned member and the person running the challenge.
 3. **No account needed.** Sign visitors in as guests. The existing account prompt then links an email, Google or Apple sign-in to that guest so nothing is lost. A guest who never does this loses access if they clear their browser, so keep the prompt after creating and joining. Protect guest sign-in from bots.
 4. **Public website.** Host it, replace `APP_URL`, and remove the wording about Claude. Try it with friends.

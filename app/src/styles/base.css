@@ -1,0 +1,32 @@
+/* FONT: Unbounded */
+@font-face{font-family:"Unbounded";font-weight:200 900;font-display:block;src:url(../../../assets/unbounded.woff2) format("woff2")}
+/* DESIGN SETTINGS: change these to restyle the whole site. Red and green only mark sides in a trial. */
+:root{
+  --bg:light-dark(#f1f2f2,#231f20);   /* page background */
+  --panel:color-mix(in srgb,var(--bg) 93%,var(--ink));   /* cards that text sits on */
+  --ink:light-dark(#231f20,#f1f2f2);  /* text and lines */
+  --object:light-dark(#c40000,#ff6b6b);  /* outline for the Object side */
+  --allow:light-dark(#007a2f,#4fd67f);   /* outline for the Allow side */
+  /* ACCENT: always used as this gradient, never as one flat colour. Never on the logo. */
+  --grad:linear-gradient(45deg,#5f1035,#801741 50%,#a81f4f);--on:#f1f2f2;
+  --fade:.13;                   /* strength of the tribal background: 0 is invisible, 1 is solid */
+  --font:"Unbounded",system-ui,sans-serif;
+  --width:640px;                /* widest the content gets */
+  --corner:0px;                 /* roundness of buttons and boxes */
+  color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-look=light]{color-scheme:light!important}:root[data-look=dark]{color-scheme:dark!important} /* the person's own choice in Settings */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:350 15px/1.7 var(--font)}
+h1,h2{line-height:1.4;margin:0;font-weight:700;overflow-wrap:anywhere}h1{font-size:26px}h2{font-size:17px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:var(--corner)}
+button{min-height:44px;border:1px solid var(--ink);padding:8px 16px;cursor:pointer;background:var(--bg)}
+button.go{background:var(--ink);color:var(--bg)}
+button.txt{border:0;background:none;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:var(--width);margin:auto;padding-inline:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#intro>*{opacity:1!important}}

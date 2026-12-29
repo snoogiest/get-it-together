@@ -2,22 +2,35 @@
 
 A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire. He designs the look and decides how it behaves; explain technical choices to him in plain language.
 
-`web/index.html` is the finished, working app: one file, plain JavaScript, no build step. **It is the reference for look, wording and behaviour.** Keep all three the same unless Mike asks for a change.
+`app/` is the app being built: the same app split into files, built with Vite. Work here.
+
+`web/index.html` is the original: one file, plain JavaScript, no build step. **It is the reference for look, wording and behaviour.** Keep all three the same unless Mike asks for a change, and don't edit it.
 
 ## Run it
-`node dev/serve.mjs`, then open http://localhost:3000 (Node 18 or later, nothing to install).
+`npm install` once, then `npm run dev` and open http://localhost:3000 (Node 20.19 or later, or 22.12 or later).
+- `npm run build` writes the finished site to `dist/`. `npm run preview` serves that.
+- `npm run check` plays the same scenes in the original and the built app at five sizes and compares pictures, HTML and styles. Takes about a minute. Needs Playwright with Chromium on the computer. Once Mike asks for a change of look or behaviour, the scenes it touches will differ on purpose.
+- `node dev/serve.mjs` runs the original.
 - `?u=ana`, `?u=leo` and so on open the app as another person. Tabs in the same browser share data live.
 - Mike's own user (`?u=mike`, the default) also has a "Testing as" button for made-up profiles.
 - To start over, clear the site's localStorage.
 
+## Where things are in `app/`
+- `index.html`: the fixed page and the tribal artwork. Its small inline script stops a flash or jump before the code arrives; keep it.
+- `src/main.js` starts the app. `src/state.js` holds everything the app knows. `src/data.js` is the only link to storage.
+- `src/rules.js`: positions, trials, schedules, activity. No HTML.
+- `src/render.js` draws; `src/views/` has one file per screen; `src/forms/` has the create form and pop-ups; `src/clicks.js` handles every button.
+- `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`.
+- `src/assets/` has the wolves as the app uses them, which differ slightly from the originals in `assets/`.
+- `dev/local-services.mjs`: stand-in storage for `npm run dev` and `preview`. Never in the built site.
+
 ## Goal
 Turn this into a real iPhone and Android app, plus a public website, that anyone can use without a Claude account.
 
-The file was built as a Claude artifact. Its only ties to Claude are:
+The app was built as a Claude artifact. Its only remaining ties to Claude are:
 1. `claude.use('db' | 'user' | 'assets')`: storage, identity and pictures. Contract: `dev/mock-claude.js`. Data: `docs/DATA.md`.
-2. `APP_URL`, used in invite links.
+2. `APP_URL` in `app/src/config.js`, used in invite links.
 3. Text telling people to sign in to Claude or to be made an Editor. Search for "Claude" and "Editor".
-4. `window.claude.hot`, which restores half-typed forms after an update. Drop it.
 
 Plan and open decisions: `docs/ROADMAP.md`. Every rule: `docs/FEATURES.md`. Read both before changing behaviour.
 

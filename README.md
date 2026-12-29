@@ -1,10 +1,11 @@
 # Get It Together
 
-- `web/index.html`: the whole app, exactly as it runs in Claude
+- `app/`: the app, split into files. This is the one being worked on
+- `web/index.html`: the original app in one file, kept as the reference
 - `assets/`: wolves, tribal artwork, title lettering, font, gradient reference
-- `dev/`: a small local server that lets the app run outside Claude
+- `dev/`: local stand-in storage, a server for the original, and the check that compares the two
 - `docs/`: features, data and the plan for the real app
-- `screenshots/`: how it should look
+- `screenshots/`: how it should look. `extra/` covers every other screen, in light and dark
 - `CLAUDE.md`: Claude Code reads this first
 
-Try it: `node dev/serve.mjs`, then open http://localhost:3000
+Try it: `npm install`, then `npm run dev`, then open http://localhost:3000

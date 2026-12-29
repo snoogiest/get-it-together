@@ -1,0 +1,27 @@
+/* LOGO: three separate wolf SVGs, used as shapes so they take the text colour. Sizes and gaps match the original logo.
+   Each step hands every place to the next wolf: 1 2 3, then 2 3 1, then 3 1 2, then back to 1 2 3. */
+.wolves{position:relative;display:block;width:100%;aspect-ratio:956.13/135.49;--lap:1s} /* --lap: time for one full 1 2 3 round. Bigger is slower. */
+.wolves i{position:absolute;bottom:0;background:var(--ink);-webkit-mask:var(--w) center/100% 100% no-repeat;mask:var(--w) center/100% 100% no-repeat}
+.w1{left:0.000%;width:33.752%;height:85.510%;--w:url(../assets/wolf-1.svg)}
+@keyframes run1{0%,100%{left:0.000%}33.333%{left:66.248%}66.667%{left:34.292%}}
+.run .w1{animation:run1 var(--lap) step-end infinite}
+.w2{left:35.530%;width:30.388%;height:100.000%;--w:url(../assets/wolf-2.svg)}
+@keyframes run2{0%,100%{left:35.530%}33.333%{left:0.000%}66.667%{left:69.612%}}
+.run .w2{animation:run2 var(--lap) step-end infinite}
+.w3{left:67.486%;width:32.514%;height:95.088%;--w:url(../assets/wolf-3.svg)}
+@keyframes run3{0%,100%{left:67.486%}33.333%{left:32.166%}66.667%{left:0.000%}}
+.run .w3{animation:run3 var(--lap) step-end infinite}
+#intro .wolves i{animation-delay:var(--d,0s)}#intro:not(.play) .wolves i{animation:none}
+.once i{animation-iteration-count:2!important} /* 2 laps: 2 seconds, ending on 1 2 3 */
+.back{flex:none;width:15px;height:12px;fill:none;stroke:var(--ink);stroke-width:1.8;transition:transform .2s}@media(hover:hover){.homebtn:hover .back{transform:translateX(-4px)}}
+.homebtn{display:flex;align-items:center;gap:10px;width:165px;border:0;background:none;padding:0;margin-bottom:10px}
+.loader{display:block;width:150px;padding:6px 0;animation:in .2s .25s both}.loader.big{width:min(60vw,240px);margin-top:28px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.logo{width:min(80vw,440px)}
+/* TITLE: the hand-lettered name, also used as a shape so it takes the text colour */
+.title{width:min(76vw,410px);aspect-ratio:1190/398;background:var(--ink);-webkit-mask:var(--t) center/100% 100% no-repeat;mask:var(--t) center/100% 100% no-repeat;--t:url(../../../assets/title.png)}
+/* The opening plays while #intro has .play. --d holds it back until the screen has slid into view. */
+#intro>*{opacity:0}
+#intro.play .logo{animation:in .35s var(--d,0s) both}#intro.play .title{animation:in 1s calc(var(--d,0s) + 2.1s) both}
+#intro.play button{animation:in .9s calc(var(--d,0s) + 3.2s) both}
+@keyframes in{from{opacity:0}to{opacity:1}}

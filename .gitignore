@@ -2,3 +2,5 @@ node_modules/
 dev/.uploads/
 .env*
 .DS_Store
+dist/
+dev/.check/
