@@ -24,6 +24,7 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - `src/rules.js`: positions, trials, schedules, activity. No HTML.
 - `src/render.js` draws; `src/views/` has one file per screen; `src/forms/` has the create form and pop-ups (`signin.js` has the sign-in ones); `src/clicks.js` handles every button.
 - `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`.
+- `public/` has the browser tab and home screen icons: Mike's white wolf on black.
 - `src/assets/` has the wolves as the app uses them, which differ slightly from the originals in `assets/`.
 - `dev/local-services.mjs`: runs the real database rules for `npm run dev`, `preview` and `check`. Never in the built site.
 
