@@ -5,11 +5,13 @@
 // are written to dev/.check/ to look at. Differences are written there too. Needs Playwright with Chromium installed on the computer (not part of this project).
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url)), out = root + 'dev/.check/', extra = root + 'screenshots/extra/';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const SAVE = process.argv.includes('--save'), APPS = { reference: 'http://localhost:3101/', built: 'http://localhost:3102/' };
+// Changes to the look that Mike asked for. The original gets them too, so everything else can still be compared.
+const ASKED = await readFile(root + 'app/src/styles/changes.css', 'utf8');
 const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const SIZES = {
   'small-phone-light': { viewport: { width: 360, height: 740 }, colorScheme: 'light', ...phone },
@@ -41,7 +43,7 @@ async function play(browser, url, size) {
   const person = async (u, hash = '') => {
     const p = await x.newPage(); await p.clock.setFixedTime(now);
     p.on('pageerror', e => errors.push(`${u}: ${e.message}`)); p.on('console', m => m.type() === 'error' && logged.push(`${u}: ${m.text().split('\n')[0]}`));
-    await p.goto(url + '?u=' + u + space + hash); await p.addStyleTag({ content: '#dev{display:none!important}' }); await p.evaluate(() => document.fonts.ready); await wait(250); return p;
+    await p.goto(url + '?u=' + u + space + hash); if (url === APPS.reference) await p.evaluate(css => { const e = document.createElement('style'); e.textContent = css; document.body.append(e) }, ASKED); await p.addStyleTag({ content: '#dev{display:none!important}' }); await p.evaluate(() => document.fonts.ready); await wait(250); return p;
   };
   const snap = async (p, name) => {
     await p.bringToFront(); await p.mouse.move(0, 0); await p.evaluate(() => document.activeElement?.blur());

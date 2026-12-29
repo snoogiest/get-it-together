@@ -1,0 +1,12 @@
+/* CHANGES MIKE ASKED FOR since the original. Kept apart and loaded last, so `npm run check` can give the original the same
+   ones and still show that nothing else moved. */
+/* Sharp corners on every box. Only people's pictures, their position badges and the two round buttons at the top stay round. */
+.panel,.bub,.own .bub,.side,.ic,.wins .hl,.flt button,.flt button::before{border-radius:var(--corner)}
+/* Phones and small tablets */
+@media(width<800px){
+  /* Larger artwork. Sized from the width alone, so it can't jump when the keyboard opens. */
+  #world{--u:min(200cqw,1000px)}
+  /* Content starts near the top instead of being centred. */
+  #home,#view{--lift:0px!important}
+  #start{padding-top:66px}
+}

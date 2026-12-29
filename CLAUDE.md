@@ -23,7 +23,7 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - `src/main.js` starts the app. `src/state.js` holds everything the app knows. `src/data.js` is the only link to storage, through `src/backend/supabase.js` or `local.js`.
 - `src/rules.js`: positions, trials, schedules, activity. No HTML.
 - `src/render.js` draws; `src/views/` has one file per screen; `src/forms/` has the create form and pop-ups (`signin.js` has the sign-in ones); `src/clicks.js` handles every button.
-- `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`.
+- `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`. `changes.css` comes last: changes to the look that Mike asked for since the original. The check gives the original the same file, so put such changes there.
 - `public/` has the browser tab and home screen icons: Mike's white wolf on black.
 - `src/assets/` has the wolves as the app uses them, which differ slightly from the originals in `assets/`.
 - `dev/local-services.mjs`: runs the real database rules for `npm run dev`, `preview` and `check`. Never in the built site.
@@ -47,6 +47,8 @@ Plan and open decisions: `docs/ROADMAP.md`. Every rule: `docs/FEATURES.md`. Read
 - The accent is always the gradient `linear-gradient(45deg,#5f1035,#801741 50%,#a81f4f)`, never one flat colour, and never on the logo or the title lettering.
 - In dark mode the gradient is used for fills and lines, not for text, because its dark end can't be read.
 - Red and green mean Object and Allow (and removed or joined in Activity). Always pair them with a word or icon.
+- Boxes have sharp corners. Only people's pictures, position badges and the two round buttons at the top are round.
+- On phones (under 800 px) content starts near the top and the tribal artwork is about twice as large; on desktop content is centred. The opening logo is centred on both.
 - Font: Unbounded (open licence, in `assets/`). Mike tried Panchang and found it harder to read.
 - One canvas: the start screen is at the top left, home is below it, and a challenge is to the right of home. Only `#world` moves. The tribal artwork is fixed to the canvas and must never jump or drift. It stays at 13% strength.
 - Text sits on solid panels, never straight on the artwork when it can be avoided.
