@@ -1,0 +1,47 @@
+# Features and rules
+
+## Opening and movement
+- Logo runs for 2 seconds, title fades in, then "Scroll down".
+- One scroll or swipe down snaps to home. Scrolling up from the very top of home returns to the start and replays the opening. Coasting up from lower on the page stops at the top of home.
+- Opening a challenge slides the canvas left. The wolves with the back arrow slide home and run briefly.
+
+## Home
+- With no challenges: the question "What are we getting done?" plus a Challenge code button.
+- With challenges: they are the main part (Active, Coming up, Finished) and creating or joining is a smaller section below.
+- Creating: title, then by myself or with others, then the options.
+
+## Challenges
+- Count money, a number with a unit, or daily check-ins (one per day).
+- Start and end dates, optional goal, milestones, rules (written per challenge) and picture.
+- Update schedule: any time, a weekday, a day of the month (31 means the last day), or every 1 to 365 days from the start.
+- Group challenges have a 6-character code and a link. Joining shows the rules first.
+- Solo challenges show progress in place of a leaderboard and have no chat, members or objections.
+
+## Leaderboard
+- Ordered by total; ties go to whoever got there first and share a position number.
+- Position numbers are large, and first place gets the gradient card.
+
+## Activity
+- Kinds, each with its own icon, label and colour: score update, check-in, new member, member left or removed, objection, allowed, voted out. Score updates also show "Passed", "Takes the lead" and "Reached".
+- Grouped by day, with filters: All, Scores, Objections, Members.
+- It is worked out from the entries, so edits and deletions correct it.
+
+## Objections and trials
+- Any member can object to someone else's update, with a reason. An update can go to trial only once, and can't be edited afterwards.
+- The poster starts on Allow and the objector on Object. Everyone can switch sides until they finalize.
+- Each message carries its writer's side, which stays selected for the next message.
+- Finalizing locks the vote and ends that person's writing in the trial.
+- It closes when everyone who was in the group when it opened has finalized, or at the start of the next update day after the objection, using the votes so far. With no schedule, after 7 days.
+- More Object than Allow removes the update from the totals. A tie keeps it. The update counts during the trial.
+- People who joined after it opened can read but not vote. People who leave are no longer waited on; votes they cast still count.
+
+## Leaving, kicking and banning
+- Whoever made the challenge can edit it, kick and ban. Nobody is labelled as the owner. If they leave, control passes to whoever has been in it longest.
+- Kicked people can rejoin with the code. Banned people can't until unbanned.
+- Anyone who leaves, is removed or deletes their account stays visible, faded, with their old position. They no longer hold a numbered place, and nobody can object to their updates.
+- Someone who left can rejoin, and their updates count again.
+
+## Accounts and settings
+- An account is a name and picture. It is offered, and can be skipped, after making or joining a challenge.
+- Settings: light, dark or match device.
+- Chat shows each person's picture with their leaderboard position on it.
