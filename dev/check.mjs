@@ -23,7 +23,7 @@ const CHANGED = ['06-invite', '09-join', '24-manage', '25-leave', '28-banned', '
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function play(browser, url, size) {
-  const built = url === APPS.built, space = built ? '&space=' + size : '';
+  const built = url === APPS.built, space = built ? '&ways=none&space=' + size : '';
   const x = await browser.newContext({ ...SIZES[size], reducedMotion: 'reduce', timezoneId: 'America/New_York', locale: 'en-US' });
   x.setDefaultTimeout(8000);
   // Same "random" ids and codes in both, but different for each person.
@@ -60,7 +60,7 @@ async function play(browser, url, size) {
   const m = await person('mike'); await snap(m, '01-start');
   shots.rules = await m.evaluate(() => {
     const flat = l => [...l].flatMap(r => r.styleSheet ? flat(r.styleSheet.cssRules) : r.cssRules && !r.style ? [`${r.conditionText || r.name || ''}{`, ...flat(r.cssRules), '}'] : [r.cssText]);
-    return [...document.styleSheets].flatMap(s => flat(s.cssRules)).map(t => t.replace(/url\([^)]*\)/g, 'url()')).filter(t => !/#dev|\.door/.test(t));
+    return [...document.styleSheets].flatMap(s => flat(s.cssRules)).map(t => t.replace(/url\([^)]*\)/g, 'url()')).filter(t => !/#dev|\.door|\.ways|\.digits/.test(t));
   });
   await down(m); await snap(m, '02-home-empty');
   await m.fill('#n-title', 'Side money race'); await m.click('#next'); await snap(m, '03-create-who');
@@ -94,7 +94,9 @@ async function play(browser, url, size) {
   await m.click('[data-k=feed]'); await snap(m, '15-activity'); await m.click('[data-k=people]'); await snap(m, '16-activity-members');
   await m.click('[data-k=rules]'); await snap(m, '17-rules'); await m.click('[data-act=edit]'); await snap(m, '18-edit-challenge'); await shut(m);
   await m.click('[data-k=feed]'); await m.click('[data-k=all]'); await m.click('[data-act=edit-entry]'); await snap(m, '19-edit-entry'); await shut(m);
-  await m.click('li [data-act=trial]'); await m.click('label:has(#s-object)'); await wait(100); await m.fill('#msg', 'I agree'); await m.click('#composer button[type=submit]'); for (const d of await m.locator('summary').all()) await d.click(); await snap(m, '20-trial');
+  await m.click('li [data-act=trial]'); await m.click('label:has(#s-object)'); await wait(100); await m.fill('#msg', 'I agree'); await m.click('#composer button[type=submit]');
+  // Sending scrolls to the new message once it is saved, so let that finish before opening the sections.
+  await m.waitForSelector('.msgs li:has-text("I agree")'); await wait(150); for (const d of await m.locator('summary').all()) await d.click(); await snap(m, '20-trial');
   for (const p of [m, ana, leo, sam, kim]) {
     await step(); if (p !== m) { await p.click('[data-k=feed]'); await p.click('li [data-act=trial]') } if (p === sam || p === kim) { await p.click('label:has(#s-object)'); await wait(100) }
     await p.click('[data-act=finalize]'); if (p === m) await snap(p, '21-finalize'); await send(p);

@@ -10,6 +10,7 @@ import {fields,foot,sync} from './fields.js';
 import {why} from './errors.js';
 import {picField} from './pictures.js';
 import {submit} from './submit.js';
+import {canKeep,signInPanel,signedIn} from './signin.js';
 import {moving} from '../camera.js';
 
 export function open(f){
@@ -41,14 +42,16 @@ export function open(f){
     h=`<h2 id="dt" style="margin-bottom:14px">Remove ${esc(m.name)}?</h2><label class="pick"><input type="radio" name="out" value="kicked" checked><span>Kick</span></label><label class="pick"><input type="radio" name="out" value="banned"><span>Ban</span></label><p>Kick: they can ask to rejoin with the code.<br>Ban: they can't come back unless you unban them.</p><p class="small" style="margin-top:10px">Their updates and messages stay, shown faded.</p>${foot('Remove')}`;
   }else if(f.k==='account'){
     h=accountPanel(f);
+  }else if(['ways','email','code'].includes(f.k)){
+    h=signInPanel(f);
   }else if(f.k==='settings'){
     h=settingsPanel();
   }else if(f.k==='sure'){
     h=`<h2 id="dt">${esc(f.q)}</h2><p style="margin-top:10px">${esc(f.d)}</p>${foot(f.ok)}`;
   }
-  dlg.classList.toggle('clear',f.k==='settings'||f.k==='account');dlg.innerHTML=`<form id="frm">${h}</form>`;
+  dlg.classList.toggle('clear',['settings','account','ways','email','code'].includes(f.k));dlg.innerHTML=`<form id="frm">${h}</form>`;
   sync('f-');
-  if(!dlg.open)dlg.showModal();
+  if(!dlg.open)dlg.showModal();else dlg.querySelector('#f-email,#f-code')?.focus();
 }
 export const close=()=>{S.form=null;if(dlg.open)dlg.close()};
 // After making or joining a challenge without an account, offer one. It can always be skipped.
@@ -59,10 +62,10 @@ function accountPanel(f){
   const a=acct(S.me);
   const n=S.ch.filter(mine).length;
   return`<h2 id="dt">${a?'Your account':f.ask?'Save your progress':'Create your account'}</h2>
-  ${a?`<div class="me"><span class="cpic">${first(a.name)}${img(a.pic)}</span><div><p><b>${esc(a.name)}</b></p><p class="small">${n} ${n===1?'challenge':'challenges'}, since ${esc(new Date(a.created).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</p></div></div>`:`<p style="margin-top:14px">${f.ask?'Create an account to keep this challenge with your name and picture. You can skip this and do it later.':'Your name and picture show up in every challenge you make or join.'}</p>`}
+  ${a?`<div class="me"><span class="cpic">${first(a.name)}${img(a.pic)}</span><div><p><b>${esc(a.name)}</b></p><p class="small">${n} ${n===1?'challenge':'challenges'}, since ${esc(new Date(a.created).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</p></div></div>${signedIn()}`:`<p style="margin-top:14px">${f.ask?'Create an account to keep this challenge with your name and picture. You can skip this and do it later.':'Your name and picture show up in every challenge you make or join.'}</p>`}
   <label>Name<input id="f-aname" required maxlength="30" autocomplete="nickname" value="${esc(myName())}"></label>
   ${picField('f-apic','Profile picture (optional)',a?.pic)}
-  <p class="err" id="ferr" role="alert"></p><div class="row" style="margin-top:18px"><button class="go" type="submit">${a?'Save changes':'Create account'}</button><button type="button" data-act="close">${f.ask?'Not now':'Cancel'}</button></div>`;
+  <p class="err" id="ferr" role="alert"></p><div class="row" style="margin-top:18px"><button class="go" type="submit">${a?'Save changes':'Create account'}</button><button type="button" data-act="close">${f.ask?'Not now':'Cancel'}</button></div>${!a&&canKeep()?'<p style="margin-top:20px">Already have an account? <button type="button" class="txt" data-act="sign-in">Sign in</button></p>':''}`;
 }
 function settingsPanel(){
   const p=prefs(),ck=x=>x?'checked':'';

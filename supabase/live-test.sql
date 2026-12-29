@@ -2,10 +2,12 @@
 -- results, which is what undoes everything it did: nothing is kept.
 do $$ declare
   mike uuid := gen_random_uuid(); ana uuid := gen_random_uuid(); leo uuid := gen_random_uuid(); zed uuid := gen_random_uuid();
+  acc uuid := gen_random_uuid(); secret text;
   c uuid; code text; e uuid; n int; r text := ''; p uuid; t text;
   opts jsonb := jsonb_build_object('title', 'Live test', 'kind', 'money', 'start', current_date - 5, 'end', current_date + 100, 'goal', 100);
 begin
   foreach p in array array[mike, ana, leo, zed] loop insert into auth.users (id, aud, role, is_anonymous) values (p, 'authenticated', 'authenticated', true); end loop;
+  insert into auth.users (id, aud, role, is_anonymous) values (acc, 'authenticated', 'authenticated', false);
   set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', mike, 'role', 'authenticated')::text, true);
   c := public.create_challenge(opts, 'Mike', 'America/New_York'); select ch.code into code from public.challenges ch where id = c;
@@ -41,6 +43,14 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', mike, 'role', 'authenticated')::text, true);
   select count(*) into n from public.members m join public.entries x on x.mid = m.mid where m.mid = ana and m.name = 'Deleted user' and x.amount = 50;
   r := r || case when n = 1 then 'ok' else 'FAIL' end || ' a deleted account leaves its scores' || E'\n';
+  secret := public.start_move();
+  perform set_config('request.jwt.claims', json_build_object('sub', leo, 'role', 'authenticated')::text, true);
+  begin perform public.finish_move(secret); r := r || E'FAIL a guest took another guest\n'; exception when others then r := r || E'ok guests cannot take other guests\n'; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', acc, 'role', 'authenticated')::text, true);
+  begin perform public.finish_move('made up'); r := r || E'FAIL a made-up secret worked\n'; exception when others then r := r || E'ok a made-up secret does nothing\n'; end;
+  perform public.finish_move(secret);
+  select count(*) into n from public.challenges where by = acc; r := r || case when n = 1 then 'ok' else 'FAIL' end || ' signing in brings the guest''s challenges' || E'\n';
+  begin perform public.finish_move(secret); r := r || E'FAIL a secret worked twice\n'; exception when others then r := r || E'ok a secret works once\n'; end;
   set local role anon; perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   begin perform 1 from public.challenges; r := r || E'FAIL no session can read\n'; exception when insufficient_privilege then r := r || E'ok no session reads nothing\n'; end;
   begin perform public.find_challenge(code); r := r || E'FAIL no session can call\n'; exception when insufficient_privilege then r := r || E'ok no session calls nothing\n'; end;

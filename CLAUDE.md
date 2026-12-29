@@ -14,12 +14,14 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - `?u=ana`, `?u=leo` and so on open the app as another person. Tabs in the same browser share data live.
 - Local data is kept in `dev/.data/`. Delete that folder and restart to start over.
 - The app talks to Supabase when `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the public key, never the secret one) are set for the build, in a `.env` file or by the host. Without them it uses the local copy, so a site built for the public needs both. `VITE_APP_URL` sets the address used in invite links.
+- `VITE_SIGN_IN` lists the ways to sign in to show, such as `google` or `apple,google,email`. Add one only after it is switched on in Supabase. Without it, people stay guests and no sign-in buttons show.
+- On your own computer signing in is pretend: Apple and Google ask which email to use, and the emailed code is always 123456. `?ways=google` shows only some ways, `?ways=none` shows none.
 
 ## Where things are in `app/`
 - `index.html`: the fixed page and the tribal artwork. Its small inline script stops a flash or jump before the code arrives; keep it.
 - `src/main.js` starts the app. `src/state.js` holds everything the app knows. `src/data.js` is the only link to storage, through `src/backend/supabase.js` or `local.js`.
 - `src/rules.js`: positions, trials, schedules, activity. No HTML.
-- `src/render.js` draws; `src/views/` has one file per screen; `src/forms/` has the create form and pop-ups; `src/clicks.js` handles every button.
+- `src/render.js` draws; `src/views/` has one file per screen; `src/forms/` has the create form and pop-ups (`signin.js` has the sign-in ones); `src/clicks.js` handles every button.
 - `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`.
 - `src/assets/` has the wolves as the app uses them, which differ slightly from the originals in `assets/`.
 - `dev/local-services.mjs`: runs the real database rules for `npm run dev`, `preview` and `check`. Never in the built site.
@@ -28,7 +30,7 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - `migrations/`: tables, who can read what, and one function for each change. The app never writes to a table directly.
 - `npm run test:db` tests every rule as outsider, member, late joiner, banned member and the person running the challenge, on a throwaway copy. Add a test with every new rule.
 - `local.mjs` runs the migrations on your own computer.
-- Both files there now are live on Mike's Supabase project "Get It Together". Never edit a live one: add a new file, and name it after the version Supabase gives it.
+- The files there now are live on Mike's Supabase project "Get It Together". Never edit a live one: add a new file, and name it after the version Supabase gives it.
 - `live-test.sql` tests the main rules on the real server and undoes itself.
 
 ## Goal

@@ -8,10 +8,11 @@ import {acct} from '../people.js';
 import {render} from '../render.js';
 import {bad,readFields,val} from './fields.js';
 import {resetNew} from './create.js';
-import {close,needAcct} from './dialog.js';
+import {close,needAcct,open} from './dialog.js';
 import {newPic,tidy} from './pictures.js';
 import {show} from '../composer.js';
 import {go} from '../router.js';
+import {canKeep,submitSignIn} from './signin.js';
 
 export async function submit(){
   const f=S.form,c=S.ch.find(x=>x.id===(f.cid||S.cur));
@@ -42,6 +43,8 @@ export async function submit(){
     const a=acct(S.me),name=val('f-aname');if(!name)bad('Enter a name.');
     const pic=await newPic('f-apic',a?.pic,400,true);
     await call('save_account',{name,pic});tidy(a?.pic,pic);store.set('rr-name',name);
-    close();render();say(a?'Account saved.':'Account created.');
-  }else if(f.k==='sure'){await f.go();close()}
+    if(!a&&canKeep())open({k:'ways',adding:true});else close();
+    render();say(a?'Account saved.':'Account created.');
+  }else if(f.k==='email'||f.k==='code'){await submitSignIn(f)}
+  else if(f.k==='sure'){await f.go();close()}
 }

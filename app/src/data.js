@@ -1,16 +1,24 @@
 // The app's only link to storage. Reading: refresh() fills the lists in state.js with what this person may see.
 // Changing: call() runs one of the functions in supabase/migrations/, which check the rules, and then refreshes.
-import {S} from './state.js';
+import {S,store} from './state.js';
 
 let b,loading=null,again=null,onLoad=()=>{};
 export async function connect(loaded){
   onLoad=loaded;
   b=import.meta.env.VITE_SUPABASE_URL?await import('./backend/supabase.js'):await import('./backend/local.js');
-  known(await b.me());
+  S.ways=b.ways;known(await b.me());
+  if(S.me)S.who=await b.who();
+  // Back from signing in: bring along what this device had as a guest.
+  const secret=store.get('rr-move');
+  if(secret&&S.who&&!S.who.guest){
+    // Only a connection problem is worth trying again. Our own rules say no for good.
+    try{await b.call('finish_move',{secret})}catch(e){if(e.code!=='P0001')throw e;console.error(e)}
+    store.drop('rr-move');
+  }
 }
 function known(uid){S.me=uid;if(uid)b.watch(()=>refresh().catch(()=>{}))}
 // People become guests the first time they make or join something, not just by visiting.
-async function signIn(){if(!S.me)known(await b.signIn())}
+async function signIn(){if(!S.me){known(await b.signIn());S.who=await b.who()}}
 
 export async function call(fn,args={}){
   await signIn();let r;
@@ -47,3 +55,14 @@ async function links(){
 }
 export async function upload(blob){await signIn();const path=S.me+'/'+crypto.randomUUID();await b.upload(path,blob);return path}
 export const removePicture=path=>b.remove(path);
+
+// SIGNING IN. A guest adds a way to sign in and stays the same person. Apple and Google leave the page and come back.
+export const cameBack=()=>b.cameBack();
+export async function keepWith(way){await signIn();await b.link(way);S.who=await b.who()}
+export const sendCode=(email,adding)=>b.sendCode(email,adding);
+export async function keepWithCode(email,code){await b.checkCode(email,code,true);S.who=await b.who()}
+// Signing in to an account made earlier. The page starts afresh as that person, and connect() above moves the guest's challenges.
+async function pack(){store.drop('rr-move');if(S.me&&S.who?.guest)store.set('rr-move',await b.call('start_move',{}))}
+export async function signInWith(way){await pack();await b.signInWith(way);location.reload()}
+export async function signInWithCode(email,code){await pack();await b.checkCode(email,code,false);location.reload()}
+export async function signOut(){await b.signOut();for(const k of['rr-name','rr-hub','rr-move'])store.drop(k);location.hash='';location.reload()}

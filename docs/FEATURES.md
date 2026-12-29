@@ -43,5 +43,10 @@
 
 ## Accounts and settings
 - An account is a name and picture. It is offered, and can be skipped, after making or joining a challenge.
+- People start as guests: everything works, but only on that device. After the account is made, "Keep your account" offers Apple, Google or email (whichever are switched on). It can be skipped, and is always in the account pop-up. The guest stays the same person, so nothing changes in their challenges.
+- Email uses a 6-digit code. There are no passwords.
+- "Already have an account? Sign in" opens an account made earlier. Challenges on the device move to it: updates, votes, messages, requests, and who runs them. If the person was in a challenge as both, they become one member, with one check-in a day and one vote per trial; the account's own name, picture and settings win. A ban stays a ban.
+- The move needs a secret only that device has. It works once, for an hour.
+- Signing out leaves nothing on the device.
 - Settings: light, dark or match device.
 - Chat shows each person's picture with their leaderboard position on it.

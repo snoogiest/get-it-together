@@ -1,7 +1,7 @@
 // The database on your own computer, for `npm run dev`, `npm run preview` and `npm run check`. It runs the real rules from
 // supabase/migrations/, and is never part of the built app in dist/. Data is kept in dev/.data/: remove that folder to start over.
 // ?u=ana picks who you are. ?space=name (used by the check) is a separate database in memory with its own clock.
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { openDb, runAs } from '../supabase/local.mjs';
@@ -12,7 +12,7 @@ const uidOf = u => createHash('sha256').update(u).digest('hex').replace(/^(.{8})
 async function open(space) {
   if (!space) mkdirSync(here + '.data', { recursive: true });
   const db = await openDb(space ? { clock: true } : { path: here + '.data/db' });
-  await db.exec('create table if not exists dev.pictures (path text primary key, body bytea)');
+  await db.exec('create table if not exists dev.pictures (path text primary key, body bytea); create table if not exists dev.logins (email text primary key, uid uuid, way text)');
   return db;
 }
 
@@ -21,12 +21,27 @@ async function services(q, s, next) {
   if (!what) return next();
   const send = (code, body, type = 'application/json') => { s.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); s.end(body) };
   const reply = v => send(200, JSON.stringify(v ?? null));
-  const { u = 'mike', space = '', path = '' } = Object.fromEntries(url.searchParams), uid = uidOf(u);
+  const { u = 'mike', space = '', path = '', as = '' } = Object.fromEntries(url.searchParams), uid = /^[0-9a-f-]{36}$/.test(as) ? as : uidOf(u);
+  const refuse = (code, message = code) => send(422, JSON.stringify({ code, message }));
   try {
     const parts = []; for await (const c of q) parts.push(c);
     const body = Buffer.concat(parts), db = await (spaces[space] ??= open(space));
     if (what === 'clock') { await db.query(`select set_config('dev.clock', $1, false)`, [JSON.parse(body)]); return reply() }
-    if (what === 'user') { await db.query('insert into auth.users values ($1) on conflict do nothing', [uid]); return reply(uid) }
+    if (what === 'user') { await db.query('insert into auth.users (id, is_anonymous) values ($1, true) on conflict do nothing', [uid]); return reply(uid) }
+    // Pretend sign-in, answering with the same error codes as Supabase.
+    if (what === 'who') { const [w] = (await db.query('select u.is_anonymous guest, l.email, l.way from auth.users u left join dev.logins l on l.uid = u.id where u.id = $1', [uid])).rows; return reply(w && { guest: w.guest, email: w.email || '', way: w.way || '' }) }
+    if (what === 'code' || what === 'account') {
+      const { way = 'email', adding, email, code } = JSON.parse(body), [login] = (await db.query('select uid from dev.logins where email = $1', [email])).rows;
+      if (way === 'email' && adding && login) return refuse('email_exists');
+      if (way === 'email' && !adding && !login) return refuse('otp_disabled');
+      if (what === 'code') return reply();
+      if (way === 'email' && code !== '123456') return refuse('otp_expired');
+      if (!adding && login) return reply(login.uid);
+      if (adding && login) return refuse('identity_already_exists');
+      const id = adding ? uid : randomUUID();
+      await db.query('insert into auth.users (id, is_anonymous) values ($1, false) on conflict (id) do update set is_anonymous = false', [id]);
+      await db.query('insert into dev.logins values ($1, $2, $3)', [email, id, way]); return reply(id);
+    }
     if (what === 'load') {
       const out = {};
       for (const [t, by] of Object.entries(TABLES)) out[t] = (await runAs(db, uid, `select to_jsonb(x) r from public.${t} x order by ${by}`)).map(x => x.r);
