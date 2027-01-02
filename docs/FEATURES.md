@@ -59,3 +59,7 @@
 - Chat: every message, in full, with no limit. Each chat can be muted for 1 hour, 8 hours, 1 day, 1 week, or until turned back on. Muting also stops the pop-up messages inside the app.
 - Nothing from 10 in the evening to 8 in the morning. It arrives in the morning instead if it is still true; chat from the night arrives as one notification for each challenge.
 - Tapping one opens the challenge, its chat, or the trial.
+
+## Look
+- In Settings each person picks light or dark, an accent (Wine, Ember, Gold, Forest, Ocean, Violet, Steel) and a background (Tribal, Peaks, Slashes, Glow, Plain). Only they see it, on every device they sign in on. Wine and Tribal are the defaults.
+- "Install the app" shows in Settings where the browser allows it. It installs the site properly: a full icon and its own window, which reopens instead of starting a new tab.

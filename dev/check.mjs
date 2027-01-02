@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('..', import.meta.url)), out = root + 'dev/.c
 const { chromium } = createRequire(import.meta.url)('playwright');
 const SAVE = process.argv.includes('--save'), APPS = { reference: 'http://localhost:3101/', built: 'http://localhost:3102/' };
 // Changes to the look that Mike asked for. The original gets them too, so everything else can still be compared.
-const ASKED = await readFile(root + 'app/src/styles/changes.css', 'utf8');
+const ASKED = (await Promise.all(['changes', 'looks'].map(f => readFile(root + 'app/src/styles/' + f + '.css', 'utf8')))).join('\n');
 const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const SIZES = {
   'small-phone-light': { viewport: { width: 360, height: 740 }, colorScheme: 'light', ...phone },
@@ -20,8 +20,8 @@ const SIZES = {
   'desktop-light': { viewport: { width: 1440, height: 900 }, colorScheme: 'light' },
   'desktop-dark': { viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
 };
-// Changed on purpose: joining needs approval, and the test profiles are gone.
-const CHANGED = ['06-invite', '09-join', '24-manage', '25-leave', '28-banned', '34-test-profiles', '35-test-profile-start', '37-invite-link'];
+// Changed on purpose: joining needs approval, the test profiles are gone, and Settings has colours and backgrounds.
+const CHANGED = ['06-invite', '09-join', '24-manage', '25-leave', '28-banned', '31-settings', '32-settings-switched', '34-test-profiles', '35-test-profile-start', '37-invite-link'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function play(browser, url, size) {

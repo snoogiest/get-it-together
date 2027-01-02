@@ -5,7 +5,7 @@ import {S} from '../state.js';
 import {today} from '../dates.js';
 import {codeOf,entries,members,mine,trialDue} from '../rules.js';
 import {acct,first,img,myName} from '../people.js';
-import {prefs,savePrefs} from '../look.js';
+import {ACCENTS,BACKS,prefs,savePrefs} from '../look.js';
 import {fields,foot,sync} from './fields.js';
 import {why} from './errors.js';
 import {picField} from './pictures.js';
@@ -76,12 +76,16 @@ function accountPanel(f){
 function settingsPanel(){
   const p=prefs(),ck=x=>x?'checked':'';
   return`<h2 id="dt">Settings</h2>
-  <fieldset><legend>Mode</legend>${[['light','Light'],['dark','Dark'],['','Match my device']].map(([v,n])=>`<label class="pick"><input type="radio" name="look" value="${v}" ${ck((p.look||'')===v)}><span>${n}</span></label>`).join('')}</fieldset>${notifySettings()}
+  <fieldset><legend>Mode</legend>${[['light','Light'],['dark','Dark'],['','Match my device']].map(([v,n])=>`<label class="pick"><input type="radio" name="look" value="${v}" ${ck((p.look||'')===v)}><span>${n}</span></label>`).join('')}</fieldset>
+  <fieldset><legend>Accent: <span id="aname">${(ACCENTS.find(a=>a[0]===p.accent)||ACCENTS[0])[1]}</span></legend><div class="swatches">${ACCENTS.map(([v,n])=>`<label title="${n}"><input type="radio" name="accent" value="${v}" aria-label="${n}" ${ck((p.accent||'')===v)}><span data-accent="${v||'wine'}"></span></label>`).join('')}</div></fieldset>
+  <fieldset><legend>Background</legend>${BACKS.map(([v,n])=>`<label class="pick"><input type="radio" name="back" value="${v}" ${ck((p.back||'')===v)}><span>${n}</span></label>`).join('')}</fieldset>${notifySettings()}
+  ${S.install?'<fieldset><legend>App</legend><button type="button" data-act="install">Install the app</button></fieldset>':''}
   <p class="err" id="ferr" role="alert"></p><div class="row" style="margin-top:24px"><button type="button" class="go" data-act="close">Done</button>${notifyFoot()}</div>`;
 }
 dlg.addEventListener('change',async e=>{
-  const n=e.target.name;if(S.form?.k!=='settings'||!['look','kind','remind'].includes(n))return;$('#ferr').textContent='';
-  try{await(n==='look'?savePrefs({look:e.target.value}):saveKinds())}catch(x){console.error(x);const q=$('#ferr');if(q)q.textContent=why(x)}
+  const n=e.target.name;if(S.form?.k!=='settings'||!['look','accent','back','kind','remind'].includes(n))return;$('#ferr').textContent='';
+  if(n==='accent')$('#aname').textContent=ACCENTS.find(a=>a[0]===e.target.value)[1];
+  try{await(['look','accent','back'].includes(n)?savePrefs({[n]:e.target.value}):saveKinds())}catch(x){console.error(x);const q=$('#ferr');if(q)q.textContent=why(x)}
 });
 dlg.addEventListener('submit',async e=>{
   e.preventDefault();if(S.busy)return;S.busy=true;const b=e.target.querySelector('[type=submit]');b.disabled=true;const fe=$('#ferr');fe.innerHTML=loader();

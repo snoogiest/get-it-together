@@ -6,6 +6,7 @@ import {call,pushes} from './data.js';
 import {mine} from './rules.js';
 import {acct} from './people.js';
 import {open} from './forms/dialog.js';
+import {prefs,savePrefs} from './look.js';
 import {moving} from './camera.js';
 import {hear} from './router.js';
 
@@ -23,6 +24,8 @@ export async function checkPush(){
   return S.push=sub&&store.get('rr-push')===S.me?'on':'off';
 }
 async function save(sub){
+  // Saving a device starts this person's settings on the server, so put the look they chose there first.
+  if(!S.prf.length)await savePrefs(prefs());
   const{endpoint,keys}=sub.toJSON();
   await call('save_device',{endpoint,p256dh:keys.p256dh,auth:keys.auth,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'});store.set('rr-push',S.me);
 }

@@ -1,0 +1,25 @@
+/* EACH PERSON'S LOOK, chosen in Settings. Wine and Tribal are the original ones, set in base.css and canvas.css.
+   An accent is always a gradient, dark enough for white text on all of it. --mid is for the few things that can only take one colour. */
+:root,[data-accent=wine]{--grad:linear-gradient(45deg,#5f1035,#801741 50%,#a81f4f);--mid:#801741}
+[data-accent=ember]{--grad:linear-gradient(45deg,#6b2408,#93360b 50%,#b4470f);--mid:#93360b}
+[data-accent=gold]{--grad:linear-gradient(45deg,#4d3806,#6e5208 50%,#8a670b);--mid:#6e5208}
+[data-accent=forest]{--grad:linear-gradient(45deg,#0d3b2a,#14573c 50%,#1d7550);--mid:#14573c}
+[data-accent=ocean]{--grad:linear-gradient(45deg,#0c2f57,#124a80 50%,#1b66ab);--mid:#124a80}
+[data-accent=violet]{--grad:linear-gradient(45deg,#33135f,#4f2089 50%,#7038b8);--mid:#4f2089}
+[data-accent=steel]{--grad:linear-gradient(45deg,#39424f,#4c5868 50%,#5f6e81);--mid:#4c5868}
+input[type=checkbox]{accent-color:var(--mid)}
+/* Backgrounds lie on the canvas like the tribal one, so they never jump. */
+[data-back=plain] .tribal,[data-back=glow] .tribal,[data-back=slashes] .tribal,[data-back=peaks] .tribal{display:none}
+[data-back=glow] #world::before,[data-back=slashes] #world::before,[data-back=slashes] #world::after,[data-back=peaks] #world::before{content:"";position:absolute;z-index:-1;pointer-events:none}
+[data-back=glow] #world::before,[data-back=peaks] #world::before{inset:0;width:calc(200% + var(--gap));height:200%}
+[data-back=glow] #world::before{--c:color-mix(in srgb,var(--mid) var(--s,26%),transparent);background:radial-gradient(70cqw 60cqh at 42% 14%,var(--c),transparent),radial-gradient(75cqw 60cqh at 2% 74%,var(--c),transparent),radial-gradient(75cqw 60cqh at 99% 62%,var(--c),transparent),radial-gradient(60cqw 45cqh at 58% 99%,var(--c),transparent)}
+[data-back=glow][data-tone=dark] #world::before{--s:46%}
+[data-back=slashes] #world::before,[data-back=slashes] #world::after{--b:max(95cqh,110cqw);width:calc(var(--b)*.889);height:var(--b);background:var(--ink);opacity:var(--fade);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 900'%3E%3Cpath d='M360 40L255 252 80 527 216 281ZM470 0L320 313 60 713 258 353ZM580 30L417 374 130 813 347 417ZM690 90L543 394 290 786 484 434ZM790 190L685 402 510 677 646 432Z'/%3E%3C/svg%3E") 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 900'%3E%3Cpath d='M360 40L255 252 80 527 216 281ZM470 0L320 313 60 713 258 353ZM580 30L417 374 130 813 347 417ZM690 90L543 394 290 786 484 434ZM790 190L685 402 510 677 646 432Z'/%3E%3C/svg%3E") 0 0/100% 100%}
+[data-back=slashes] #world::before{left:calc(100% - var(--b)*.56);top:52%}
+[data-back=slashes] #world::after{left:calc(200% + var(--gap) - var(--b)*.5);top:92%}
+[data-back=peaks] #world::before{background:var(--ink);opacity:var(--fade);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-opacity='.95'/%3E%3Cstop offset='.62' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 96 14 78 24 86 41 58 52 72 63 62 78 88 92 74 108 92 126 66 139 80 152 60 170 84 184 70 200 90 200 200 0 200Z'/%3E%3Cpath fill='url(%23g)' d='M0 128 12 112 27 124 46 92 60 112 74 100 90 126 104 110 122 130 141 98 158 120 172 106 188 124 200 112 200 200 0 200Z'/%3E%3Cpath fill='url(%23g)' d='M0 164 18 146 30 158 52 130 68 152 84 138 100 166 116 148 134 164 153 136 171 158 186 144 200 156 200 200 0 200Z'/%3E%3C/svg%3E") 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-opacity='.95'/%3E%3Cstop offset='.62' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M0 96 14 78 24 86 41 58 52 72 63 62 78 88 92 74 108 92 126 66 139 80 152 60 170 84 184 70 200 90 200 200 0 200Z'/%3E%3Cpath fill='url(%23g)' d='M0 128 12 112 27 124 46 92 60 112 74 100 90 126 104 110 122 130 141 98 158 120 172 106 188 124 200 112 200 200 0 200Z'/%3E%3Cpath fill='url(%23g)' d='M0 164 18 146 30 158 52 130 68 152 84 138 100 166 116 148 134 164 153 136 171 158 186 144 200 156 200 200 0 200Z'/%3E%3C/svg%3E") 0 0/100% 100%}
+/* Choosing an accent */
+.swatches{display:flex;flex-wrap:wrap;gap:12px}.swatches label{position:relative;margin:0;width:44px;height:44px}
+.swatches input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.swatches span{display:block;height:100%;background:var(--grad)}.swatches input:checked+span{outline:2px solid var(--ink);outline-offset:3px}
+.swatches input:focus-visible+span{outline:2px dashed var(--ink);outline-offset:3px}

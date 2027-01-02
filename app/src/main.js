@@ -11,6 +11,7 @@ import {hashOf,invited,opened,toEnd} from './router.js';
 import {cameBack,welcomeBack} from './forms/signin.js';
 // These two only listen for clicks and typing.
 import './clicks.js';
+import './install.js';
 import './composer.js';
 
 async function start(){

@@ -58,11 +58,10 @@
 <div id="toast" role="status" hidden></div>
 <script>
 // Runs before anything is drawn, because main.js arrives a moment later. Without it, opening a link to a challenge would
-// show the start screen first and then jump, and a chosen light or dark mode would flash the other one.
+// show the start screen first and then jump, and a chosen look would flash the usual one.
 {
-  let look='';try{look=localStorage.getItem('rr-look')}catch{}
-  if(look)document.documentElement.dataset.look=look;
-  if(/^#c-[a-z0-9-]+$/.test(location.hash)){const w=document.querySelector('#world').style;w.setProperty('--x',1);w.setProperty('--y',1)}
+  for(const k of['look','accent','back'])try{const v=localStorage.getItem('rr-'+k);if(v)document.documentElement.dataset[k]=v}catch{}
+  if(/^#c-[a-z0-9-]+(\/|$)/.test(location.hash)){const w=document.querySelector('#world').style;w.setProperty('--x',1);w.setProperty('--y',1)}
 }
 </script>
 <script type="module" src="/src/main.js"></script>

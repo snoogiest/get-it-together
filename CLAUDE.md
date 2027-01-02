@@ -25,7 +25,7 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - `src/rules.js`: positions, trials, schedules, activity. No HTML.
 - `src/render.js` draws; `src/views/` has one file per screen; `src/forms/` has the create form and pop-ups (`signin.js` has the sign-in ones); `src/clicks.js` handles every button.
 - `src/push.js`: whether notifications are on for this device. `src/forms/notify.js`: their pop-ups, settings and muting. `public/sw.js` shows them while the app is closed, and keeps no copies of the app.
-- `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`. `changes.css` comes last: changes to the look that Mike asked for since the original. The check gives the original the same file, so put such changes there.
+- `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`. `changes.css` comes last: changes to the look that Mike asked for since the original. The check gives the original the same file, so put such changes there. `looks.css` has the accents and backgrounds people can choose, and is shared with the original in the same way.
 - `public/` has the browser tab and home screen icons: Mike's white wolf on black. Large versions are in `assets/app-icon/`: square, circle, and `icon-app-store` for the phone app (full square with room around the wolf, because the stores cut the shape themselves).
 - `src/assets/` has the wolves as the app uses them, which differ slightly from the originals in `assets/`.
 - `dev/local-services.mjs`: runs the real database rules for `npm run dev`, `preview` and `check`. Never in the built site.
@@ -47,7 +47,8 @@ Plan and open decisions: `docs/ROADMAP.md`. Every rule: `docs/FEATURES.md`. Read
 
 ## Design rules
 - Black is `#231f20` and white is `#f1f2f2`, everywhere. Light and dark swap them.
-- The accent is always the gradient `linear-gradient(45deg,#5f1035,#801741 50%,#a81f4f)`, never one flat colour, and never on the logo or the title lettering.
+- The accent is always a gradient, never one flat colour, and never on the logo or the title lettering. Wine, `linear-gradient(45deg,#5f1035,#801741 50%,#a81f4f)`, is the default; people can pick others in Settings. White text must be readable on all of it (4.5:1).
+- Backgrounds are ready-made designs only, no custom photos. Mike is drawing more. To add an accent or a background: a name in `src/look.js` and its styles in `styles/looks.css`. The database needs no change. Backgrounds lie on `#world`, behind everything, and boxes must still stand out from them.
 - In dark mode the gradient is used for fills and lines, not for text, because its dark end can't be read.
 - Red and green mean Object and Allow (and removed or joined in Activity). Always pair them with a word or icon.
 - Boxes have sharp corners. Only people's pictures, position badges and the two round buttons at the top are round.
