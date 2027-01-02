@@ -9,6 +9,7 @@ import {next} from './forms/create.js';
 import {close,open} from './forms/dialog.js';
 import {why} from './forms/errors.js';
 import {signInClick} from './forms/signin.js';
+import {notifyClick} from './forms/notify.js';
 import {show} from './composer.js';
 import {calm,travel} from './camera.js';
 import {go} from './router.js';
@@ -25,6 +26,7 @@ document.addEventListener('click',async e=>{
   else if(a==='flt'){S.flt=b.dataset.k;render();document.querySelector(`[data-act=flt][data-k=${S.flt}]`)?.focus({preventScroll:true})}
   else if(a==='tab'){S.tab=b.dataset.k;$('#msg').value='';$('#cerr').textContent='';render();document.querySelector(`[data-k=${S.tab}]`).focus({preventScroll:true});view.scrollTop=S.tab==='chat'?1e9:0}
   else if(['keep','sign-in','way','resend','sign-out'].includes(a))signInClick(a,b);
+  else if(['push-on','push-off','push-how','mute','unmute'].includes(a))notifyClick(a,c);
   else if(a==='down')travel('home');
   else if(a==='next')next();
   else if(a==='code'){const f=$('#codeform');f.hidden=!f.hidden;b.setAttribute('aria-expanded',!f.hidden);if(!f.hidden)$('#n-code').focus()}

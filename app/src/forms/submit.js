@@ -12,6 +12,7 @@ import {close,needAcct,open} from './dialog.js';
 import {newPic,tidy} from './pictures.js';
 import {show} from '../composer.js';
 import {go} from '../router.js';
+import {submitMute} from './notify.js';
 import {canKeep,submitSignIn} from './signin.js';
 
 export async function submit(){
@@ -46,5 +47,6 @@ export async function submit(){
     if(!a&&canKeep())open({k:'ways',adding:true});else close();
     render();say(a?'Account saved.':'Account created.');
   }else if(f.k==='email'||f.k==='code'){await submitSignIn(f)}
+  else if(f.k==='mute')await submitMute(c);
   else if(f.k==='sure'){await f.go();close()}
 }

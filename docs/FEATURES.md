@@ -50,3 +50,12 @@
 - Signing out leaves nothing on the device.
 - Settings: light, dark or match device.
 - Chat shows each person's picture with their leaderboard position on it.
+
+## Notifications
+- Offered once on each device, inside a challenge, after the person has an account. Can be turned on or off in Settings at any time.
+- On an iPhone they need the site on the home screen, so people see those steps instead. A guest is asked to add a way to sign in first, because the home screen version starts signed out.
+- Kinds, each with its own switch: updates due, trials (an objection to you, or a vote you owe), leaderboard (someone passed you), joining (requests, and being let in), and chat.
+- Updates due: on the update day, if nothing was posted since the last one, at 9, 1 or 6 o'clock where the person is. Evening is the default. With no schedule: a nudge after 3 days without an update, then once a week at most.
+- Chat: every message, in full, with no limit. Each chat can be muted for 1 hour, 8 hours, 1 day, 1 week, or until turned back on. Muting also stops the pop-up messages inside the app.
+- Nothing from 10 in the evening to 8 in the morning. It arrives in the morning instead if it is still true; chat from the night arrives as one notification for each challenge.
+- Tapping one opens the challenge, its chat, or the trial.

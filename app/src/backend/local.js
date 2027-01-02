@@ -15,6 +15,8 @@ export const upload=(p,blob)=>ask('picture',{method:'POST',body:blob},path(p));
 export const remove=p=>ask('picture',{method:'DELETE'},path(p));
 export function watch(changed){tabs.onmessage=changed}
 
+// ?push=off hides notifications. Nothing is really sent here.
+export const push=at.get('push')!=='off';
 // SIGNING IN. ?ways=google shows only some of the ways, ?ways=none turns them all off.
 export const ways=(at.get('ways')??'apple,google,email').split(',').filter(w=>['apple','google','email'].includes(w));
 export const who=()=>ask('who');

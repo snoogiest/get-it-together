@@ -10,3 +10,9 @@
   #home,#view{--lift:0px!important}
   #start{padding-top:66px}
 }
+/* Notifications */
+.tick{display:flex;gap:14px;align-items:flex-start;margin-top:16px}.tick input[type=checkbox]{margin:2px 0 0;flex:none}
+.steps{list-style:none;padding:0;margin:8px 0 0}.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;margin-top:16px}
+.steps b{display:grid;place-items:center;width:44px;height:44px;background:var(--grad);color:var(--on);font-weight:800;font-size:20px}
+.steps svg{width:22px;height:22px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:1.8}.steps img{width:26px;height:26px;vertical-align:-7px}
+#quiet{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin:0 0 6px}#quiet[hidden]{display:none}

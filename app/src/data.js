@@ -42,6 +42,7 @@ async function load(){
   S.tri=l('trials').map(({eid,...t})=>({...t,id:eid,at:ms(t.at),due:ms(t.due)}));
   S.vot=l('votes').map(v=>({...v,id:v.eid+'_'+v.mid,at:ms(v.at)}));
   S.msg=l('messages').map(m=>({...m,eid:m.eid||'',at:ms(m.at),name:names[m.cid+m.mid]||''}));
+  S.mut=l('mutes').map(m=>({...m,until:m.until?ms(m.until):Infinity}));
   S.acc=l('accounts').map(a=>({...a,created:ms(a.created)}));S.prf=l('prefs');
   await links();S.loaded=true;S.err='';onLoad();
 }
@@ -57,6 +58,7 @@ export async function upload(blob){await signIn();const path=S.me+'/'+crypto.ran
 export const removePicture=path=>b.remove(path);
 
 // SIGNING IN. A guest adds a way to sign in and stays the same person. Apple and Google leave the page and come back.
+export const pushes=()=>!!b?.push;
 export const cameBack=()=>b.cameBack();
 export async function keepWith(way){await signIn();await b.link(way);S.who=await b.who()}
 export const sendCode=(email,adding)=>b.sendCode(email,adding);
@@ -65,4 +67,4 @@ export async function keepWithCode(email,code){await b.checkCode(email,code,true
 async function pack(){store.drop('rr-move');if(S.me&&S.who?.guest)store.set('rr-move',await b.call('start_move',{}))}
 export async function signInWith(way){await pack();await b.signInWith(way);location.reload()}
 export async function signInWithCode(email,code){await pack();await b.checkCode(email,code,false);location.reload()}
-export async function signOut(){await b.signOut();for(const k of['rr-name','rr-hub','rr-move'])store.drop(k);location.hash='';location.reload()}
+export async function signOut(){await b.signOut();for(const k of['rr-name','rr-hub','rr-move','rr-push','rr-push-asked'])store.drop(k);location.hash='';location.reload()}

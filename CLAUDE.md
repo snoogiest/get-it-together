@@ -15,6 +15,7 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - Local data is kept in `dev/.data/`. Delete that folder and restart to start over.
 - The app talks to Supabase when `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the public key, never the secret one) are set for the build, in a `.env` file or by the host. Without them it uses the local copy, so a site built for the public needs both. `VITE_APP_URL` sets the address used in invite links.
 - `VITE_SIGN_IN` lists the ways to sign in to show, such as `google` or `apple,google,email`. Add one only after it is switched on in Supabase. Without it, people stay guests and no sign-in buttons show.
+- `VITE_PUSH=on` shows everything about notifications. The database and the push function must be live first. On your own computer it is always shown but nothing is sent; `?push=off` hides it.
 - On your own computer signing in is pretend: Apple and Google ask which email to use, and the emailed code is always 123456. `?ways=google` shows only some ways, `?ways=none` shows none.
 - **Everything pushed to `main` goes live** at https://snoogiest.github.io/get-it-together/ through `.github/workflows/website.yml`, once its tests pass. Friends are using it, so run the checks first, and put new database files live before pushing code that needs them. The site's settings are in that file and in GitHub's repository variables.
 
@@ -23,6 +24,7 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 - `src/main.js` starts the app. `src/state.js` holds everything the app knows. `src/data.js` is the only link to storage, through `src/backend/supabase.js` or `local.js`.
 - `src/rules.js`: positions, trials, schedules, activity. No HTML.
 - `src/render.js` draws; `src/views/` has one file per screen; `src/forms/` has the create form and pop-ups (`signin.js` has the sign-in ones); `src/clicks.js` handles every button.
+- `src/push.js`: whether notifications are on for this device. `src/forms/notify.js`: their pop-ups, settings and muting. `public/sw.js` shows them while the app is closed, and keeps no copies of the app.
 - `src/styles/`: loaded in the order listed in `index.css`, which matters. Colours, font and sizes are at the top of `base.css`. `changes.css` comes last: changes to the look that Mike asked for since the original. The check gives the original the same file, so put such changes there.
 - `public/` has the browser tab and home screen icons: Mike's white wolf on black. Large versions are in `assets/app-icon/`: square, circle, and `icon-app-store` for the phone app (full square with room around the wolf, because the stores cut the shape themselves).
 - `src/assets/` has the wolves as the app uses them, which differ slightly from the originals in `assets/`.
@@ -31,6 +33,7 @@ A group challenge app for goals and New Year's resolutions. Owner: Mike Inspire.
 ## The database in `supabase/`
 - `migrations/`: tables, who can read what, and one function for each change. The app never writes to a table directly.
 - `npm run test:db` tests every rule as outsider, member, late joiner, banned member and the person running the challenge, on a throwaway copy. Add a test with every new rule.
+- Notifications: triggers fill `private.outbox`, and `functions/push` sends what is ready. A job each minute adds reminders and retries. Triggers must never stop the change that set them off. The push function is put live by hand with "verify JWT" off; it checks a key from `private.push_setup`, which also holds the signing key it made for itself. Never change that signing key: every phone would have to turn notifications on again.
 - `local.mjs` runs the migrations on your own computer.
 - The files there now are live on Mike's Supabase project "Get It Together". Never edit a live one: add a new file, and name it after the version Supabase gives it.
 - `live-test.sql` tests the main rules on the real server and undoes itself.

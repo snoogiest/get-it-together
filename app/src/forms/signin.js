@@ -4,6 +4,7 @@ import {S} from '../state.js';
 import {cameBack,keepWith,keepWithCode,sendCode,signInWith,signInWithCode,signOut} from '../data.js';
 import {say} from '../toast.js';
 import {mine} from '../rules.js';
+import {pushOff} from '../push.js';
 import {bad,foot,val} from './fields.js';
 import {why} from './errors.js';
 import {close,open} from './dialog.js';
@@ -51,7 +52,7 @@ export async function signInClick(a,b){
   try{
     if(a==='way'){if(f.adding){await keepWith(b.dataset.way);kept()}else await signInWith(b.dataset.way)}
     else if(a==='resend'){await sendCode(f.email,f.adding);say('New code sent.')}
-    else if(a==='sign-out')await signOut();
+    else if(a==='sign-out'){await pushOff().catch(console.error);await signOut()};
   }catch(e){console.error(e);if(a==='way'&&isTaken(e))taken(b.dataset.way);else if(p)p.textContent=why(e)}
   finally{S.busy=false;all.forEach(x=>x.disabled=false);if(p?.querySelector('.loader'))p.textContent=''}
 }

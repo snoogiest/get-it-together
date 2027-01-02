@@ -25,7 +25,7 @@ const CHANGED = ['06-invite', '09-join', '24-manage', '25-leave', '28-banned', '
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function play(browser, url, size) {
-  const built = url === APPS.built, space = built ? '&ways=none&space=' + size : '';
+  const built = url === APPS.built, space = built ? '&ways=none&push=off&space=' + size : '';
   const x = await browser.newContext({ ...SIZES[size], reducedMotion: 'reduce', timezoneId: 'America/New_York', locale: 'en-US' });
   x.setDefaultTimeout(8000);
   // Same "random" ids and codes in both, but different for each person.

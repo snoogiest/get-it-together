@@ -1,6 +1,7 @@
 // Draws whichever screen is open, and keeps it centred.
 import {$,HOMEBTN,esc,homeEl,loader,view} from './dom.js';
 import {S,store} from './state.js';
+import {pushes} from './data.js';
 import {nice,today} from './dates.js';
 import {entries,mine,phase,trial} from './rules.js';
 import {coin} from './people.js';
@@ -8,6 +9,7 @@ import {applyLook} from './look.js';
 import {hubCard,waitCard} from './views/home.js';
 import {court} from './views/trial.js';
 import {one} from './views/challenge.js';
+import {quiet} from './forms/notify.js';
 import {at,moving} from './camera.js';
 
 export const loadedAll=()=>S.loaded;
@@ -47,6 +49,7 @@ function bar(c){
   const write=t?juror&&!t.done&&!v?.final:me&&S.tab==='chat'&&!c.solo;
   $('#composer').hidden=!write;$('#sides').hidden=!t;$('#acts').hidden=!!write;
   if(write&&t){$('#s-object').checked=v?.side==='object';$('#s-allow').checked=v?.side==='allow'}
+  if(pushes())quiet(write&&!t?c:null);
   $('#msg').placeholder=t?'Make your case':'Message the group';
   $('#acts').innerHTML=!c||write?'':t?`<p class="small">${t.done?'This trial is closed.':!juror?'You joined after this trial started, so you can read it but not vote.':`You finalized your decision: ${v.side==='object'?'Object':'Allow'}.`}</p>`:acts(c);
   $('#bar').hidden=!write&&!$('#acts').innerHTML.trim();

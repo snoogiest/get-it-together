@@ -10,6 +10,8 @@ import {fields,foot,sync} from './fields.js';
 import {why} from './errors.js';
 import {picField} from './pictures.js';
 import {submit} from './submit.js';
+import {mutePanel,notifyFoot,notifyPanel,notifySettings,saveKinds} from './notify.js';
+import {offer} from '../push.js';
 import {canKeep,signInPanel,signedIn} from './signin.js';
 import {moving} from '../camera.js';
 
@@ -44,12 +46,16 @@ export function open(f){
     h=accountPanel(f);
   }else if(['ways','email','code'].includes(f.k)){
     h=signInPanel(f);
+  }else if(f.k==='notify'){
+    h=notifyPanel();
+  }else if(f.k==='mute'){
+    h=mutePanel();
   }else if(f.k==='settings'){
     h=settingsPanel();
   }else if(f.k==='sure'){
     h=`<h2 id="dt">${esc(f.q)}</h2><p style="margin-top:10px">${esc(f.d)}</p>${foot(f.ok)}`;
   }
-  dlg.classList.toggle('clear',['settings','account','ways','email','code'].includes(f.k));dlg.innerHTML=`<form id="frm">${h}</form>`;
+  dlg.classList.toggle('clear',['settings','notify','mute','account','ways','email','code'].includes(f.k));dlg.innerHTML=`<form id="frm">${h}</form>`;
   sync('f-');
   if(!dlg.open)dlg.showModal();else dlg.querySelector('#f-email,#f-code')?.focus();
 }
@@ -57,7 +63,7 @@ export const close=()=>{S.form=null;if(dlg.open)dlg.close()};
 // After making or joining a challenge without an account, offer one. It can always be skipped.
 export const needAcct=()=>!acct(S.me);
 export const askNow=()=>setTimeout(()=>{if(!dlg.open&&needAcct())open({k:'account',ask:true})},moving?1080:150);
-dlg.addEventListener('close',()=>{S.form=null;if(S.ask){S.ask=false;askNow()}});
+dlg.addEventListener('close',()=>{S.form=null;if(S.ask){S.ask=false;askNow()}else offer()});
 function accountPanel(f){
   const a=acct(S.me);
   const n=S.ch.filter(mine).length;
@@ -70,12 +76,12 @@ function accountPanel(f){
 function settingsPanel(){
   const p=prefs(),ck=x=>x?'checked':'';
   return`<h2 id="dt">Settings</h2>
-  <fieldset><legend>Mode</legend>${[['light','Light'],['dark','Dark'],['','Match my device']].map(([v,n])=>`<label class="pick"><input type="radio" name="look" value="${v}" ${ck((p.look||'')===v)}><span>${n}</span></label>`).join('')}</fieldset>
-  <p class="err" id="ferr" role="alert"></p><div class="row" style="margin-top:24px"><button type="button" class="go" data-act="close">Done</button></div>`;
+  <fieldset><legend>Mode</legend>${[['light','Light'],['dark','Dark'],['','Match my device']].map(([v,n])=>`<label class="pick"><input type="radio" name="look" value="${v}" ${ck((p.look||'')===v)}><span>${n}</span></label>`).join('')}</fieldset>${notifySettings()}
+  <p class="err" id="ferr" role="alert"></p><div class="row" style="margin-top:24px"><button type="button" class="go" data-act="close">Done</button>${notifyFoot()}</div>`;
 }
 dlg.addEventListener('change',async e=>{
-  if(S.form?.k!=='settings'||e.target.name!=='look')return;$('#ferr').textContent='';
-  try{await savePrefs({look:e.target.value})}catch(x){console.error(x);const q=$('#ferr');if(q)q.textContent=why(x)}
+  const n=e.target.name;if(S.form?.k!=='settings'||!['look','kind','remind'].includes(n))return;$('#ferr').textContent='';
+  try{await(n==='look'?savePrefs({look:e.target.value}):saveKinds())}catch(x){console.error(x);const q=$('#ferr');if(q)q.textContent=why(x)}
 });
 dlg.addEventListener('submit',async e=>{
   e.preventDefault();if(S.busy)return;S.busy=true;const b=e.target.querySelector('[type=submit]');b.disabled=true;const fe=$('#ferr');fe.innerHTML=loader();

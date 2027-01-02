@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { openDb, runAs } from '../supabase/local.mjs';
 
-const TABLES = { challenges: 'created, id', members: 'joined, mid', requests: 'at, mid', entries: 'at, id', trials: 'at', votes: 'at, mid', messages: 'at, id', accounts: 'id', prefs: 'id' };
+const TABLES = { challenges: 'created, id', members: 'joined, mid', requests: 'at, mid', entries: 'at, id', trials: 'at', votes: 'at, mid', messages: 'at, id', mutes: 'cid', accounts: 'id', prefs: 'id' };
 const here = fileURLToPath(new URL('.', import.meta.url)), spaces = {};
 const uidOf = u => createHash('sha256').update(u).digest('hex').replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12}).*/, '$1-$2-4$3-8$4-$5');
 async function open(space) {
@@ -27,6 +27,8 @@ async function services(q, s, next) {
     const parts = []; for await (const c of q) parts.push(c);
     const body = Buffer.concat(parts), db = await (spaces[space] ??= open(space));
     if (what === 'clock') { await db.query(`select set_config('dev.clock', $1, false)`, [JSON.parse(body)]); return reply() }
+    // For trying out notifications: pretend the push function has made its key.
+    if (what === 'pushkey') { await db.query('update private.push_setup set pub = $1', [JSON.parse(body)]); return reply() }
     if (what === 'user') { await db.query('insert into auth.users (id, is_anonymous) values ($1, true) on conflict do nothing', [uid]); return reply(uid) }
     // Pretend sign-in, answering with the same error codes as Supabase.
     if (what === 'who') { const [w] = (await db.query('select u.is_anonymous guest, l.email, l.way from auth.users u left join dev.logins l on l.uid = u.id where u.id = $1', [uid])).rows; return reply(w && { guest: w.guest, email: w.email || '', way: w.way || '' }) }
@@ -49,7 +51,7 @@ async function services(q, s, next) {
     }
     if (what === 'call') {
       const { fn, args } = JSON.parse(body), keys = Object.keys(args);
-      if (![fn, ...keys].every(n => /^[a-z_]+$/.test(n))) return send(400, '{}');
+      if (![fn, ...keys].every(n => /^[a-z0-9_]+$/.test(n))) return send(400, '{}');
       const rows = await runAs(db, uid, `select * from public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`)})`, Object.values(args));
       return reply(rows.length === 1 && fn in rows[0] ? rows[0][fn] : rows);
     }

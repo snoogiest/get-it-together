@@ -20,6 +20,7 @@ jobs:
       VITE_SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
       VITE_APP_URL: https://snoogiest.github.io/get-it-together/
       VITE_SIGN_IN: google
+      VITE_PUSH: 'on'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -30,6 +30,7 @@ export function trial(c,eid){
 const counted=c=>entries(c).filter(e=>!trial(c,e.id)?.out);
 export const pending=c=>entries(c).filter(e=>{const t=trial(c,e.id);return t&&!t.done&&t.waiting.some(m=>m.mid===S.me)});
 export const chat=c=>S.msg.filter(m=>m.cid===c.id&&!m.eid);
+export const muted=c=>S.mut.find(m=>m.cid===c.id&&m.until>Date.now());
 export const unread=c=>{const t=Math.max(Number(store.get('rr-seen-'+c.id))||0,mine(c)?.joined||0);return chat(c).filter(m=>m.mid!==S.me&&m.at>t).length};
 export function board(c){
   const t={};counted(c).forEach(e=>{const r=t[e.mid]??={sum:0,at:0};r.sum+=Number(e.amount)||0;r.at=Math.max(r.at,e.at||0)});
