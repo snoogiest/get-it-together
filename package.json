@@ -10,7 +10,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "vite build && node dev/check.mjs",
-    "test:db": "node supabase/test.mjs"
+    "test:db": "node supabase/test.mjs && node supabase/functions/push/test.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

@@ -146,4 +146,64 @@ await no('and only for an hour', () => call('acc', 'finish_move', late), /could 
 const kept = await call('g2', 'start_move'); await admin('update auth.users set is_anonymous = false where id = $1', [id.g2]);
 await no('a guest who became an account cannot be taken', () => call('thief', 'finish_move', kept), /could not be moved/);
 await call('acc', 'delete_account'); is('deleting the account hides pictures from its guest days', await as('host', 'select 1 from storage.objects'), []);
+// Notifications, on a copy with its own clock
+const N = await openDb({ clock: true }), q = async (sql, a = []) => (await N.query(sql, a)).rows, at = t => N.query(`select set_config('dev.clock', $1, false)`, [t]);
+const P = { mia: 1, ben: 2, cal: 3, dee: 4, eve: 5 }, pid = p => `00000000-0000-4000-9000-00000000000${P[p]}`, k = 'B'.repeat(87), a22 = 'a'.repeat(22), end = (p, n = '') => `https://fcm.googleapis.com/fcm/send/${p}${n}`;
+for (const p in P) await q('insert into auth.users values ($1)', [pid(p)]);
+const nas = (p, fn, ...v) => runAs(N, p && pid(p), `select * from public.${fn}(${v.map((_, i) => '$' + (i + 1))})`, v).then(r => r[0]?.[fn]);
+const pk = (await q('select key from private.push_setup'))[0].key;
+// What would be sent now, as "person: words", and marks it as sent.
+const sent = async () => { const r = (await q('select public.push_take($1) r', [pk]))[0].r; await q('select public.push_done($1, $2, $3)', [pk, r.items.flatMap(i => i.ids), []]); return r.items.map(i => `${i.devices[0].endpoint.split('/').pop()}: ${i.body}`).sort() };
+const tickAt = async t => { await at(t); await q('select private.tick()'); return sent() };
+await at('2027-03-01T15:00:00Z');  // Monday, 10 in the morning in New York
+const o = { title: 'Race', kind: 'money', start: '2027-03-01', end: '2027-12-31', goal: 0, rules: [], milestones: [], sched: { t: 'week', d: 5 } };
+const r1 = await nas('mia', 'create_challenge', JSON.stringify(o), 'Mia', 'America/New_York'), rc = (await q('select code from public.challenges'))[0].code;
+await no('only real push services are accepted', () => nas('mia', 'save_device', 'https://fcm.googleapis.com.evil.com/x', k, a22, 'UTC'), /can't be used/);
+await no('nor addresses inside the network', () => nas('mia', 'save_device', 'http://10.0.0.1/', k, a22, 'UTC'), /can't be used/);
+for (const p of ['mia', 'ben', 'cal']) await nas(p, 'save_device', end(p), k, a22, 'America/New_York');
+await nas('ben', 'ask_to_join', rc, 'Ben'); is('asking to join tells the person running it', await sent(), ['mia: Ben is asking to join.']);
+await nas('ben', 'ask_to_join', rc, 'Benny'); is('asking again does not', await sent(), []);
+await nas('mia', 'answer_request', r1, pid('ben'), true); is('being let in', await sent(), ["ben: You're in. Tap to see the challenge."]);
+for (const [p, n] of [['cal', 'Cal'], ['dee', 'Dee']]) { await nas(p, 'ask_to_join', rc, n); await nas('mia', 'answer_request', r1, pid(p), true) } await sent();
+const m1 = await nas('mia', 'send_message', r1, 'See you Friday?\nBring snacks'); is('chat arrives in full, for everyone else with a phone', await sent(), ['ben: Mia: See you Friday?\nBring snacks', 'cal: Mia: See you Friday?\nBring snacks']);
+for (const t of ['one', 'two', 'three']) await nas('mia', 'send_message', r1, t); is('no limit: every message is its own', (await sent()).length, 6);
+await nas('ben', 'mute_chat', r1, 8); await nas('cal', 'mute_chat', r1, null); await nas('mia', 'send_message', r1, 'shh'); is('muted people get nothing', await sent(), []);
+is('only I see my mutes', (await runAs(N, pid('ben'), 'select mid from public.mutes')).map(m => m.mid), [pid('ben')]);
+await no('outsiders cannot mute', () => nas('eve', 'mute_chat', r1, 1), /not in this/);
+await at('2027-03-01T23:30:00Z'); await nas('mia', 'send_message', r1, 'later'); is('a timed mute ends, an endless one does not', await sent(), ['ben: Mia: later']);
+await nas('cal', 'mute_chat', r1, 0); await nas('mia', 'send_message', r1, 'all'); is('unmuted', (await sent()).length, 2);
+// Leaderboard
+await nas('ben', 'post_entry', r1, 100, 'Resale'); await nas('mia', 'post_entry', r1, 50, 'x'); is('nobody passed', await sent(), []);
+const big = await nas('cal', 'post_entry', r1, 320, 'Freelance'); is('the people passed are told', await sent(), ["ben: Cal passed you. You're number 2 now.", "mia: Cal passed you. You're number 3 now."]);
+const sm = await nas('mia', 'post_entry', r1, 10, 'y'); await nas('mia', 'edit_entry', sm, 60, 'y'); is('also by an edit', await sent(), ["ben: Mia passed you. You're number 3 now."]);
+// Trials
+await nas('ben', 'object_to', big, 'Show me'); is('an objection tells the poster and the voters', await sent(), ['cal: Benny objected to your update: Freelance, $320.', 'mia: A trial needs your vote: Freelance, $320.']);
+await nas('cal', 'save_notify', ['trial', 'chat'], 9); await nas('mia', 'send_message', r1, 'hm'); is('kinds can be switched off', await sent(), ['ben: Mia: hm']);
+await no('unknown kinds are refused', () => nas('cal', 'save_notify', ['x'], 9), /check constraint/);
+// Nights
+await at('2027-03-02T03:30:00Z'); await nas('mia', 'send_message', r1, 'awake?'); await nas('mia', 'send_message', r1, 'oh well'); const gone = await nas('mia', 'send_message', r1, 'oops'); await nas('mia', 'delete_message', gone);
+is('nothing at night', await tickAt('2027-03-02T12:59:00Z'), []); is('and together in the morning, without deleted ones', await tickAt('2027-03-02T13:00:00Z'), ['ben: 2 new messages\nMia: awake?\nMia: oh well']);
+// Reminders: due on Friday. Mia and Ben posted this round; Cal did too, at 9 in the morning; Dee has no phone
+is('posted already: no reminder', await tickAt('2027-03-05T23:05:00Z'), []);
+is('next week, Cal in the morning', await tickAt('2027-03-12T14:01:00Z'), ['cal: Your update is due today.']); is('once', await tickAt('2027-03-12T14:02:00Z'), []);
+await at('2027-03-12T15:00:00Z'); await nas('ben', 'post_entry', r1, 5, 'z'); await sent();
+is('the others in the evening, unless they posted', await tickAt('2027-03-12T23:00:00Z'), ['mia: Your update is due today.']); is('not on other days', await tickAt('2027-03-13T23:00:00Z'), []);
+const r2 = await nas('mia', 'create_challenge', JSON.stringify({ ...o, title: 'Solo', solo: true, start: '2027-03-13', sched: { t: 'any', d: 0 } }), 'Mia', 'America/New_York');
+is('no schedule: quiet for 3 days first', await tickAt('2027-03-15T22:30:00Z'), []); is('then a nudge', await tickAt('2027-03-16T23:00:00Z'), ["mia: You haven't posted in 3 days."]);
+is('a week between nudges', [await tickAt('2027-03-18T23:00:00Z'), await tickAt('2027-03-23T22:00:00Z')], [[], ["mia: You haven't posted in 9 days."]]);
+is('finished challenges are quiet', await tickAt('2028-01-07T23:00:00Z'), []);
+// Delivery
+await at('2027-04-01T15:00:00Z'); await nas('mia', 'send_message', r1, 'try'); const take = async () => (await q('select public.push_take($1) r', [pk]))[0].r.items.length;
+is('not handed out twice at once, then tried again, 3 times at most', [await take(), await take(), await at('2027-04-01T15:03:00Z').then(take), await at('2027-04-01T15:06:00Z').then(take), await at('2027-04-01T15:09:00Z').then(take)], [1, 0, 1, 1, 0]);
+await no('a wrong key gets nothing', () => q(`select public.push_take('x')`), /Not allowed/);
+for (const f of [`public.push_take('${pk}')`, `public.push_done('${pk}', '{}', '{}')`, `public.push_start('${pk}', 'x', '{}')`, 'private.tick()', 'private.wake()', `private.tell('${pid('mia')}', 'due', '${r1}')`]) await no('people cannot call ' + f.split('(')[0], () => runAs(N, pid('mia'), 'select ' + f), /permission denied/);
+for (const t of ['devices', 'outbox', 'push_setup', 'reminded']) await no('nor read ' + t, () => runAs(N, pid('mia'), 'select * from private.' + t), /permission denied/);
+await nas('eve', 'drop_device', end('ben')); is('nobody can switch off someone else’s phone', (await q('select 1 from private.devices')).length, 3);
+await nas('eve', 'save_device', end('ben'), k, a22, 'Nowhere/Land'); is('a phone belongs to whoever signed in on it last', (await q('select mid from private.devices where endpoint = $1', [end('ben')]))[0].mid, pid('eve'));
+for (let i = 0; i < 12; i++) await nas('eve', 'save_device', end('eve', i), k, a22, 'UTC'); is('10 devices at most', (await q('select 1 from private.devices where mid = $1', [pid('eve')])).length, 10);
+await q(`insert into private.outbox (mid, cid, kind, ready) values ($1, $2, 'due', dev.now())`, [pid('mia'), r1]); await nas('mia', 'leave_challenge', r1); is('people who left hear nothing', await sent(), []);
+await N.exec('alter table private.outbox rename to broken'); await nas('ben', 'save_device', end('ben'), k, a22, 'UTC'); ok('a broken notification never stops a message', !!await nas('cal', 'send_message', r1, 'still works')); await N.exec('alter table private.broken rename to outbox');
+await q('update auth.users set is_anonymous = true where id = $1', [pid('ben')]); await nas('ben', 'save_notify', ['board'], 13); await nas('ben', 'mute_chat', r1, null); const mv = await nas('ben', 'start_move'); await nas('dee', 'finish_move', mv);
+is('a guest who signs in keeps their phone, mutes and choices', [(await q('select mid from private.devices where endpoint = $1', [end('ben')]))[0]?.mid === pid('dee'), (await q('select 1 from public.mutes where mid = $1', [pid('dee')])).length, (await q('select off, remind from public.prefs where id = $1', [pid('dee')]))[0]], [true, 1, { off: ['board'], remind: 13 }]);
+await nas('dee', 'delete_account'); is('a deleted account leaves no phone behind', (await q('select 1 from private.devices where mid = $1', [pid('dee')])).length, 0);
 console.log(bad ? `\n${bad} FAILED` : '\nAll rules hold.'); process.exit(bad ? 1 : 0);
